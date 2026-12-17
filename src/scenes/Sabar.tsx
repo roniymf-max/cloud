@@ -3,7 +3,7 @@ import {AbsoluteFill, Audio, Img, interpolate, staticFile, useCurrentFrame} from
 import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
 import * as THREE from 'three';
-import {Character, DrawOnMount, useCharacters, ClipKey, PathKey} from '../components/Character';
+import {Character, DrawOnMount, useCharacters, ClipKey, PathKey, FaceKey} from '../components/Character';
 import {useFonts} from '../components/fonts';
 import {NightStreet} from '../components/night/NightStreet';
 import {PostFX, Grade} from '../components/PostFX';
@@ -62,7 +62,8 @@ const Director: React.FC = () => {
   const s = frame / FPS;
   const sh = SHOTS[shotIndex(s)];
   const t = s * 1.3;
-  camera.position.set(sh.pos[0] + 0.012 * Math.sin(t), sh.pos[1] + 0.008 * Math.sin(t * 0.7), sh.pos[2]);
+  const prog = Math.min(1, Math.max(0, (s - sh.from) / (sh.to - sh.from)));
+  camera.position.set(sh.pos[0] + 0.012 * Math.sin(t), sh.pos[1] + 0.008 * Math.sin(t * 0.7), sh.pos[2] - 0.35 * prog);
   camera.lookAt(new THREE.Vector3(sh.look[0], sh.look[1], sh.look[2]));
   if (camera.fov !== sh.fov) {
     camera.fov = sh.fov;
@@ -71,12 +72,29 @@ const Director: React.FC = () => {
   return null;
 };
 
+// expressions follow the verses: Dina's grief in 155 and 156, relief in 157; Bapak's hope in 153 and 157
+const faceFor = (who: 'bapak' | 'dina' | 'ibu'): FaceKey[] => {
+  if (who === 'dina') return [{at: f(46.5), sad: 0.7}, {at: f(72.9), sad: 0.8}, {at: f(103), sad: 0.4}, {at: f(115.2), sad: 0.1, smile: 0.4}];
+  if (who === 'bapak') return [{at: f(14.4), smile: 0.1}, {at: f(34.6), sad: 0.4}, {at: f(115.2), smile: 0.5}];
+  return [];
+};
+
 const clipsFor = (who: 'bapak' | 'dina' | 'ibu'): ClipKey[] => {
   if (who === 'bapak') return [{at: 0, clip: 'idle', fade: 0}, {at: f(16.2), clip: 'dua', fade: 14}];
+  if (who === 'dina') return [{at: 0, clip: 'idle', fade: 0}, {at: f(46.5), clip: 'walk', fade: 8}, {at: f(53.0), clip: 'idle', fade: 10}];
   return [{at: 0, clip: 'idle', fade: 0}];
 };
-const pathFor = (who: 'bapak' | 'dina' | 'ibu'): PathKey[] =>
-  CAST[who].flatMap((st, i) => (st ? [{at: f(SHOTS[i].from), x: st.x, z: st.z, rotY: st.rot, y: 0}] : []));
+const pathFor = (who: 'bapak' | 'dina' | 'ibu'): PathKey[] => {
+  const base: PathKey[] = CAST[who].flatMap((st, i) => (st ? [{at: f(SHOTS[i].from), x: st.x, z: st.z, rotY: st.rot, y: 0}] : []));
+  if (who !== 'dina') return base;
+  // Dina walks from the back of the street toward the camera during ayat 155, then stands
+  return [
+    ...base.filter((k) => k.at < f(46.5)),
+    {at: f(46.5), x: 0.1, z: -3.2, rotY: 0, y: 0},
+    {at: f(53.0), x: 0.0, z: 0.0, rotY: 0, y: 0},
+    {at: f(72.9), x: 0.0, z: 0.0, rotY: 0, y: 0},
+  ];
+};
 
 // ---------- overlays ----------
 
@@ -167,7 +185,7 @@ const Watermark: React.FC = () => {
   return (
     <AbsoluteFill style={{opacity: o, pointerEvents: 'none'}}>
       <div style={{position: 'absolute', left: 45, top: 239, height: 48, padding: '0 20px', boxSizing: 'border-box', borderRadius: 11, background: 'rgba(22, 20, 26, 0.82)', display: 'flex', alignItems: 'center', fontFamily: 'Inter', fontWeight: 700, fontSize: 27, color: '#f4efe6'}}>
-        Tadabbur&nbsp;<span style={{color: '#ec8a3c'}}>Qur’an</span>
+        Tadabur&nbsp;<span style={{color: '#ec8a3c'}}>Qur’an</span>
       </div>
       <Img src={staticFile('brand/logo-mark.png')} style={{position: 'absolute', right: 66, top: 238, width: 70, opacity: 0.62}} />
     </AbsoluteFill>
@@ -207,12 +225,12 @@ export const Sabar: React.FC = () => {
     <AbsoluteFill style={{background: '#05080c'}}>
       <ThreeCanvas width={1080} height={1920} shadows camera={{fov: 34, near: 0.05, far: 200, position: [0, 1.4, 4.4]}}>
         <Director />
-        <NightStreet />
+        <NightStreet bare />
         <PostFX grade={GRADE} />
         {fontsReady && chars && (
           <>
             {(['bapak', 'dina', 'ibu'] as const).map((who) => (
-              <Character key={who} asset={chars[who]} clips={clipsFor(who)} path={pathFor(who)} shading="toon" visible={inShot(who)} />
+              <Character key={who} asset={chars[who]} clips={clipsFor(who)} path={pathFor(who)} face={faceFor(who)} shading="toon" visible={inShot(who)} />
             ))}
             <DrawOnMount />
           </>
