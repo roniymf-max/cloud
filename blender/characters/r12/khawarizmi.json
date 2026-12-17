@@ -1,0 +1,58 @@
+{
+ "name": "khawarizmi",
+ "height": 1.7,
+ "head_scale": 1.06,
+ "build": 1.0,
+ "hair": true,
+ "hair_locks": false,
+ "hairline": 0.05,
+ "garments": {
+  "top": "gamis",
+  "sleeve": "long",
+  "legs": "none",
+  "top_hem": 0.5,
+  "top_off": 0.008
+ },
+ "colors": {
+  "skin": "#c79a72",
+  "top": "#2f5f63",
+  "hair": "#1e1712",
+  "beard": "#231a14",
+  "imamah": "#efe8d8",
+  "shoes": "#5a3a22",
+  "strap": "#5a3a22",
+  "iris": "#2a1a10",
+  "sash": "#c9a35a",
+  "trim": "#1d3d40"
+ },
+ "preview_clip": "idle",
+ "mh": {
+  "gender": 1.0,
+  "age": 0.62,
+  "muscle": 0.45,
+  "weight": 0.55,
+  "height": 0.55,
+  "proportions": 0.6,
+  "african": 0.1,
+  "asian": 0.3,
+  "caucasian": 0.6
+ },
+ "toon": true,
+ "mustache": true,
+ "beard": {
+  "len": 0.8,
+  "full": 1.0
+ },
+ "imamah": {
+  "bulk": 1.0
+ },
+ "brow": {
+  "thick": 1.2,
+  "arch": 0.6
+ },
+ "neck_shorten": 0.016,
+ "jubah": true,
+ "neck_back": 0.008,
+ "neck_thick": 0.88,
+ "arm_thick": 1.1
+}

@@ -1,0 +1,42 @@
+{
+ "name": "bapak",
+ "height": 1.68,
+ "head_scale": 1.12,
+ "build": 1.05,
+ "hair": true,
+ "peci": true,
+ "mustache": true,
+ "hairline": 0.05,
+ "garments": {
+  "top": "kemeja",
+  "sleeve": "long",
+  "legs": "long",
+  "top_hem": 0.505,
+  "pants_top": 0.585,
+  "top_off": 0.0065
+ },
+ "colors": {
+  "skin": "#b9845d",
+  "top": "#5f86a6",
+  "pants": "#4a4a50",
+  "shoes": "#231d19",
+  "strap": "#3a2a20",
+  "hair": "#1a1512",
+  "peci": "#121212",
+  "button": "#e9e4d8"
+ },
+ "preview_clip": "thank",
+ "mh": {
+  "gender": 1.0,
+  "age": 0.64,
+  "muscle": 0.5,
+  "weight": 0.62,
+  "height": 0.45,
+  "proportions": 0.6,
+  "african": 0.15,
+  "asian": 0.85,
+  "caucasian": 0.0
+ },
+ "hairline_mh": 0.05,
+ "hair_thick_mh": 0.007
+}

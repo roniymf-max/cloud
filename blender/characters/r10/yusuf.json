@@ -1,0 +1,41 @@
+{
+ "name": "yusuf",
+ "height": 1.68,
+ "head_scale": 1.0,
+ "build": 1.0,
+ "hair": true,
+ "hairline": 0.05,
+ "garments": {
+  "top": "kemeja",
+  "sleeve": "short",
+  "legs": "long",
+  "top_hem": 0.505,
+  "pants_top": 0.585,
+  "top_off": 0.0065
+ },
+ "colors": {
+  "skin": "#a8774f",
+  "top": "#6f7552",
+  "pants": "#43546b",
+  "shoes": "#2a2420",
+  "strap": "#3b2b1f",
+  "hair": "#17120f",
+  "button": "#d9d4c4",
+  "iris": "#3a2416"
+ },
+ "preview_clip": "sit_phone",
+ "mh": {
+  "gender": 1.0,
+  "age": 0.57,
+  "muscle": 0.4,
+  "weight": 0.36,
+  "height": 0.5,
+  "proportions": 0.5,
+  "african": 0.2,
+  "asian": 0.8,
+  "caucasian": 0.0
+ },
+ "toon": true,
+ "hairline_mh": 0.054,
+ "hair_thick_mh": 0.012
+}

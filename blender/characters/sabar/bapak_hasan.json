@@ -1,0 +1,60 @@
+{
+ "height": 1.66,
+ "build": 0.98,
+ "hair": true,
+ "toon": true,
+ "eye_scale": 1.22,
+ "neck_shorten": 0.012,
+ "neck_back": 0.008,
+ "neck_thick": 0.9,
+ "arm_thick": 1.02,
+ "name": "bapak_hasan",
+ "head_scale": 1.08,
+ "hairline": 0.06,
+ "hair_style": {
+  "type": "neat",
+  "volume": 0.5,
+  "strands": 2,
+  "hairline": 0.06
+ },
+ "garments": {
+  "top": "kemeja",
+  "sleeve": "long",
+  "legs": "long",
+  "top_hem": 0.505,
+  "pants_top": 0.585,
+  "top_off": 0.0065
+ },
+ "colors": {
+  "skin": "#b07a55",
+  "top": "#6f7f8c",
+  "pants": "#3b3a40",
+  "shoes": "#3a2c24",
+  "strap": "#3a2c24",
+  "hair": "#7d7a76",
+  "beard": "#8f8b86",
+  "button": "#e2dccd",
+  "iris": "#3a2516"
+ },
+ "mh": {
+  "gender": 1.0,
+  "age": 0.9,
+  "muscle": 0.4,
+  "weight": 0.5,
+  "height": 0.5,
+  "proportions": 0.5,
+  "african": 0.15,
+  "asian": 0.85,
+  "caucasian": 0.0
+ },
+ "beard": {
+  "len": 0.2,
+  "full": 0.35
+ },
+ "mustache": false,
+ "preview_clip": "ground_hug",
+ "preview_checks": [
+  "idle",
+  "ground_hug"
+ ]
+}

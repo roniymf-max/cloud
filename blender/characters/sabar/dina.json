@@ -1,0 +1,51 @@
+{
+ "height": 1.62,
+ "build": 0.92,
+ "hair": true,
+ "toon": true,
+ "eye_scale": 1.22,
+ "neck_shorten": 0.016,
+ "neck_back": 0.008,
+ "neck_thick": 0.9,
+ "arm_thick": 1.02,
+ "name": "dina",
+ "head_scale": 1.1,
+ "kid": 0.25,
+ "hairline": 0.05,
+ "hijab": true,
+ "garments": {
+  "top": "gamis",
+  "sleeve": "long",
+  "legs": "none",
+  "top_hem": 0.5,
+  "top_off": 0.0075,
+  "inner": true
+ },
+ "colors": {
+  "skin": "#c4916a",
+  "top": "#7d5a86",
+  "hijab": "#e7d2c4",
+  "shoes": "#2a2420",
+  "strap": "#2a2420",
+  "hair": "#1a1512",
+  "iris": "#3a2416",
+  "pants": "#4b3b4e"
+ },
+ "mh": {
+  "gender": 0.0,
+  "age": 0.2,
+  "muscle": 0.4,
+  "weight": 0.4,
+  "height": 0.5,
+  "proportions": 0.6,
+  "african": 0.15,
+  "asian": 0.85,
+  "caucasian": 0.0
+ },
+ "female": 1.0,
+ "preview_clip": "idle",
+ "preview_checks": [
+  "idle",
+  "ground_hug"
+ ]
+}

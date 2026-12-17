@@ -1,0 +1,42 @@
+{
+ "name": "dani",
+ "height": 1.45,
+ "head_scale": 1.04,
+ "build": 0.92,
+ "kid": 1.0,
+ "female": 0.0,
+ "hair": true,
+ "hairline": 0.066,
+ "hair_thick": 0.01,
+ "garments": {
+  "top": "kaos",
+  "sleeve": "short",
+  "legs": "knee",
+  "top_hem": 0.515,
+  "pants_top": 0.585,
+  "neck_r": 0.056
+ },
+ "colors": {
+  "skin": "#c39069",
+  "top": "#d39b34",
+  "rib": "#c48a28",
+  "pants": "#3b4a63",
+  "shoes": "#2a2420",
+  "strap": "#2f5d8c",
+  "hair": "#16110e"
+ },
+ "preview_clip": "give",
+ "mh": {
+  "gender": 1.0,
+  "age": 0.19,
+  "muscle": 0.5,
+  "weight": 0.45,
+  "height": 0.5,
+  "proportions": 0.5,
+  "african": 0.15,
+  "asian": 0.85,
+  "caucasian": 0.0
+ },
+ "hairline_mh": 0.044,
+ "hair_thick_mh": 0.01
+}

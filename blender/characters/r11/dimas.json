@@ -1,0 +1,60 @@
+{
+ "name": "dimas",
+ "height": 1.71,
+ "head_scale": 1.0,
+ "build": 1.0,
+ "hair": true,
+ "hairline": 0.056,
+ "garments": {
+  "top": "kaos",
+  "sleeve": "short",
+  "legs": "long",
+  "top_hem": 0.515,
+  "pants_top": 0.585,
+  "neck_r": 0.05,
+  "cuffs": true
+ },
+ "colors": {
+  "skin": "#c08a62",
+  "top": "#232e48",
+  "rib": "#1e2840",
+  "pants": "#3e5478",
+  "shoes": "#3b3f46",
+  "strap": "#2a2420",
+  "hair": "#7a5038",
+  "iris": "#3a2414",
+  "sole": "#ebe7de",
+  "cuff": "#8d97a8",
+  "bracelet": "#6a4129"
+ },
+ "preview_clip": "sit_phone",
+ "mh": {
+  "gender": 1.0,
+  "age": 0.54,
+  "muscle": 0.5,
+  "weight": 0.42,
+  "height": 0.55,
+  "proportions": 0.55,
+  "african": 0.1,
+  "asian": 0.9,
+  "caucasian": 0.0
+ },
+ "toon": true,
+ "hairline_mh": 0.05,
+ "hair_thick_mh": 0.014,
+ "neck_thick": 0.88,
+ "neck_shorten": 0.016,
+ "neck_back": 0.008,
+ "hair_style": {
+  "type": "centre",
+  "volume": 1.2,
+  "strands": 2,
+  "hairline": 0.066
+ },
+ "shoes_type": "sneaker",
+ "bracelet": true,
+ "brow": {
+  "thick": 1.35,
+  "arch": 0.35
+ }
+}

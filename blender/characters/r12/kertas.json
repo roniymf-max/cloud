@@ -1,0 +1,57 @@
+{
+ "name": "kertas",
+ "height": 1.69,
+ "head_scale": 1.06,
+ "build": 1.0,
+ "hair": true,
+ "hair_locks": false,
+ "hairline": 0.05,
+ "garments": {
+  "top": "gamis",
+  "sleeve": "short",
+  "legs": "none",
+  "top_hem": 0.5,
+  "top_off": 0.008
+ },
+ "colors": {
+  "skin": "#a97650",
+  "top": "#cbb894",
+  "hair": "#16110d",
+  "beard": "#16110d",
+  "imamah": "#efe8d8",
+  "shoes": "#5a3a22",
+  "strap": "#5a3a22",
+  "iris": "#22160e",
+  "peci": "#eee7d6",
+  "sash": "#7a5a3a",
+  "trim": "#8a7a5a"
+ },
+ "preview_clip": "walk_book",
+ "mh": {
+  "gender": 1.0,
+  "age": 0.55,
+  "muscle": 0.6,
+  "weight": 0.6,
+  "height": 0.55,
+  "proportions": 0.6,
+  "african": 0.2,
+  "asian": 0.3,
+  "caucasian": 0.5
+ },
+ "toon": true,
+ "mustache": true,
+ "beard": {
+  "len": 0.5,
+  "full": 0.8
+ },
+ "brow": {
+  "thick": 1.2,
+  "arch": 0.6
+ },
+ "neck_shorten": 0.016,
+ "peci": true,
+ "jubah": true,
+ "neck_back": 0.008,
+ "neck_thick": 0.88,
+ "arm_thick": 1.1
+}

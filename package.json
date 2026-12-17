@@ -1,0 +1,22 @@
+{
+  "name": "diyaul-3d",
+  "private": true,
+  "scripts": {
+    "start": "remotion studio",
+    "render": "remotion render src/index.ts Ayat07 out/ayat-07.mp4"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^8.17.10",
+    "@remotion/three": "^4.0.549",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "^4.0.549",
+    "three": "^0.169.0"
+  },
+  "devDependencies": {
+    "@remotion/cli": "^4.0.549",
+    "@types/react": "18.3.3",
+    "@types/three": "^0.169.0",
+    "typescript": "5.5.4"
+  }
+}

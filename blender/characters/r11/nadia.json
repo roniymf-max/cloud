@@ -1,0 +1,42 @@
+{
+ "name": "nadia",
+ "height": 1.59,
+ "head_scale": 1.0,
+ "build": 1.0,
+ "hair": true,
+ "hairline": 0.05,
+ "garments": {
+  "top": "gamis",
+  "sleeve": "long",
+  "legs": "none",
+  "top_hem": 0.5,
+  "top_off": 0.0075
+ },
+ "colors": {
+  "skin": "#cfa07a",
+  "top": "#6c5a74",
+  "hijab": "#2f3e58",
+  "shoes": "#2a2420",
+  "strap": "#2a2420",
+  "hair": "#1a1512",
+  "iris": "#3a2416"
+ },
+ "preview_clip": "sit_phone",
+ "mh": {
+  "gender": 0.0,
+  "age": 0.5,
+  "muscle": 0.5,
+  "weight": 0.46,
+  "height": 0.5,
+  "proportions": 0.55,
+  "african": 0.12,
+  "asian": 0.88,
+  "caucasian": 0.0
+ },
+ "toon": true,
+ "female": 1.0,
+ "hijab": true,
+ "neck_shorten": 0.016,
+ "neck_back": 0.008,
+ "neck_thick": 0.88
+}

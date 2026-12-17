@@ -1,0 +1,9 @@
+{"name": "kecil", "height": 1.18, "head_scale": 1.12, "kid": 1.0, "build": 0.95, "hair": true, "hairline": 0.06,
+ "garments": {"top": "kaos", "sleeve": "short", "legs": "long", "top_hem": 0.50, "pants_top": 0.58},
+ "colors": {"skin": "#bd8459", "top": "#c9a86a", "rib": "#b8975a", "pants": "#4a4f5a", "shoes": "#3a302a", "strap": "#3a302a", "hair": "#1a1310", "iris": "#3a2212"},
+ "preview_clip": "child_sad",
+ "mh": {"gender": 1.0, "age": 0.12, "muscle": 0.5, "weight": 0.5, "height": 0.5, "proportions": 0.5, "african": 0.15, "asian": 0.85, "caucasian": 0.0},
+ "toon": true, "brow": {"thick": 1.0, "arch": 0.4},
+ "hair_style": {"type": "centre", "volume": 0.9, "strands": 0, "hairline": 0.06},
+ "neck_shorten": 0.02, "neck_back": 0.008, "neck_thick": 0.92, "arm_thick": 1.1,
+ "preview_checks": ["child_sad", "child_hug", "ground_hug"]}

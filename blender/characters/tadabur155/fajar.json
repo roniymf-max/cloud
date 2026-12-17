@@ -1,0 +1,54 @@
+{
+ "height": 1.78,
+ "build": 1.05,
+ "hair": true,
+ "toon": true,
+ "eye_scale": 1.22,
+ "neck_shorten": 0.012,
+ "neck_back": 0.008,
+ "neck_thick": 0.9,
+ "arm_thick": 1.02,
+ "name": "fajar",
+ "head_scale": 1.1,
+ "hairline": 0.058,
+ "hair_style": {
+  "type": "twoblock",
+  "volume": 0.9,
+  "strands": 2,
+  "hairline": 0.05
+ },
+ "garments": {
+  "top": "kemeja",
+  "sleeve": "long",
+  "legs": "long",
+  "top_hem": 0.505,
+  "pants_top": 0.585,
+  "top_off": 0.0065
+ },
+ "colors": {
+  "skin": "#c08a62",
+  "top": "#5f7f74",
+  "pants": "#33363c",
+  "shoes": "#e8e6e0",
+  "strap": "#2a2420",
+  "hair": "#2a2326",
+  "button": "#e8e2d4",
+  "iris": "#3a2212"
+ },
+ "mh": {
+  "gender": 1.0,
+  "age": 0.3,
+  "muscle": 0.5,
+  "weight": 0.45,
+  "height": 0.6,
+  "proportions": 0.6,
+  "african": 0.15,
+  "asian": 0.85,
+  "caucasian": 0.0
+ },
+ "preview_clip": "idle",
+ "preview_checks": [
+  "idle",
+  "ground_hug"
+ ]
+}

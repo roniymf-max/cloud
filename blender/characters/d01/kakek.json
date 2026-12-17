@@ -1,0 +1,8 @@
+{"name": "kakek", "height": 1.62, "head_scale": 1.08, "build": 0.95, "hair": true, "hairline": 0.05,
+ "garments": {"top": "kemeja", "sleeve": "long", "legs": "long", "top_hem": 0.505, "pants_top": 0.585, "top_off": 0.0065},
+ "colors": {"skin": "#a77650", "top": "#8a8270", "pants": "#4a4238", "shoes": "#3a3028", "strap": "#3a3028", "hair": "#d8d2c6", "beard": "#e2ddd2", "button": "#d8d0bc", "iris": "#2e1c12", "peci": "#1e1c1a"},
+ "preview_clip": "ask",
+ "mh": {"gender": 1.0, "age": 0.95, "muscle": 0.35, "weight": 0.4, "height": 0.45, "proportions": 0.5, "african": 0.2, "asian": 0.8, "caucasian": 0.0},
+ "toon": true, "peci": true, "beard": {"len": 0.35, "full": 0.6}, "mustache": true,
+ "neck_shorten": 0.016, "neck_back": 0.01, "neck_thick": 0.88, "arm_thick": 1.0,
+ "preview_checks": ["ask", "ask_receive"]}

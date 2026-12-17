@@ -1,0 +1,35 @@
+{
+ "name": "pembeli",
+ "height": 1.58,
+ "head_scale": 0.99,
+ "build": 1.0,
+ "female": 1.0,
+ "hijab": true,
+ "garments": {
+  "top": "gamis",
+  "sleeve": "long",
+  "legs": "none",
+  "top_hem": 0.5,
+  "top_off": 0.0075
+ },
+ "colors": {
+  "skin": "#cf9f78",
+  "top": "#34405f",
+  "hijab": "#9db4cf",
+  "shoes": "#2a2420",
+  "strap": "#3a3a46",
+  "hair": "#1a1512"
+ },
+ "preview_clip": "pay",
+ "mh": {
+  "gender": 0.0,
+  "age": 0.54,
+  "muscle": 0.45,
+  "weight": 0.5,
+  "height": 0.5,
+  "proportions": 0.6,
+  "african": 0.1,
+  "asian": 0.9,
+  "caucasian": 0.0
+ }
+}

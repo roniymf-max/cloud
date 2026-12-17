@@ -1,0 +1,42 @@
+{
+ "name": "arif",
+ "height": 1.7,
+ "head_scale": 1.0,
+ "build": 1.0,
+ "hair": true,
+ "hairline": 0.05,
+ "garments": {
+  "top": "kemeja",
+  "sleeve": "long",
+  "legs": "long",
+  "top_hem": 0.505,
+  "pants_top": 0.585,
+  "top_off": 0.0065
+ },
+ "colors": {
+  "skin": "#c08a62",
+  "top": "#e9eef2",
+  "pants": "#2c3446",
+  "shoes": "#1d1a18",
+  "strap": "#1d1a18",
+  "hair": "#141110",
+  "button": "#f4f4f0",
+  "iris": "#2e1c12"
+ },
+ "preview_clip": "sit_phone",
+ "mh": {
+  "gender": 1.0,
+  "age": 0.56,
+  "muscle": 0.55,
+  "weight": 0.48,
+  "height": 0.55,
+  "proportions": 0.55,
+  "african": 0.12,
+  "asian": 0.88,
+  "caucasian": 0.0
+ },
+ "toon": true,
+ "closed_shoes": true,
+ "hairline_mh": 0.046,
+ "hair_thick_mh": 0.009
+}

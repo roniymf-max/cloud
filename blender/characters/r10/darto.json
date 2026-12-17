@@ -1,0 +1,44 @@
+{
+ "name": "darto",
+ "height": 1.64,
+ "head_scale": 1.0,
+ "build": 1.0,
+ "hair": true,
+ "hairline": 0.05,
+ "garments": {
+  "top": "kaos",
+  "sleeve": "short",
+  "legs": "long",
+  "top_hem": 0.515,
+  "pants_top": 0.585,
+  "neck_r": 0.06
+ },
+ "colors": {
+  "skin": "#a5724b",
+  "top": "#e6e1d4",
+  "rib": "#d8d2c2",
+  "pants": "#4d5a46",
+  "shoes": "#2a2420",
+  "strap": "#6b4a2c",
+  "hair": "#bdb6ac",
+  "peci": "#141414",
+  "iris": "#2a1a10"
+ },
+ "preview_clip": "sit_phone",
+ "mh": {
+  "gender": 1.0,
+  "age": 0.8,
+  "muscle": 0.4,
+  "weight": 0.55,
+  "height": 0.45,
+  "proportions": 0.55,
+  "african": 0.12,
+  "asian": 0.88,
+  "caucasian": 0.0
+ },
+ "toon": true,
+ "peci": true,
+ "mustache": true,
+ "hairline_mh": 0.05,
+ "hair_thick_mh": 0.006
+}

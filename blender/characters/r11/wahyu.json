@@ -1,0 +1,52 @@
+{
+ "name": "wahyu",
+ "height": 1.7,
+ "head_scale": 1.0,
+ "build": 1.0,
+ "hair": true,
+ "hairline": 0.05,
+ "garments": {
+  "top": "kemeja",
+  "sleeve": "long",
+  "legs": "long",
+  "top_hem": 0.505,
+  "pants_top": 0.585,
+  "top_off": 0.0078
+ },
+ "colors": {
+  "skin": "#c4936a",
+  "top": "#2f4a6b",
+  "pants": "#26282e",
+  "shoes": "#16130f",
+  "strap": "#16130f",
+  "hair": "#8c8680",
+  "button": "#e8e0cc",
+  "iris": "#2a1a10"
+ },
+ "preview_clip": "sit_phone",
+ "mh": {
+  "gender": 1.0,
+  "age": 0.78,
+  "muscle": 0.4,
+  "weight": 0.66,
+  "height": 0.52,
+  "proportions": 0.6,
+  "african": 0.12,
+  "asian": 0.88,
+  "caucasian": 0.0
+ },
+ "toon": true,
+ "closed_shoes": true,
+ "mustache": true,
+ "hairline_mh": 0.064,
+ "hair_thick_mh": 0.006,
+ "neck_shorten": 0.016,
+ "neck_back": 0.008,
+ "neck_thick": 0.88,
+ "hair_style": {
+  "volume": 0.3,
+  "part": 0.018,
+  "strands": 0,
+  "hairline": 0.064
+ }
+}

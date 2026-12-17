@@ -1,0 +1,43 @@
+{
+ "name": "hendra",
+ "height": 1.72,
+ "head_scale": 1.0,
+ "build": 1.0,
+ "hair": true,
+ "hairline": 0.05,
+ "garments": {
+  "top": "kemeja",
+  "sleeve": "long",
+  "legs": "long",
+  "top_hem": 0.505,
+  "pants_top": 0.585,
+  "top_off": 0.0075
+ },
+ "colors": {
+  "skin": "#bf8a60",
+  "top": "#6e2c30",
+  "pants": "#2b2b30",
+  "shoes": "#16130f",
+  "strap": "#16130f",
+  "hair": "#4a4440",
+  "button": "#e8d9b0",
+  "iris": "#2a1a10"
+ },
+ "preview_clip": "sit_phone",
+ "mh": {
+  "gender": 1.0,
+  "age": 0.72,
+  "muscle": 0.45,
+  "weight": 0.72,
+  "height": 0.55,
+  "proportions": 0.6,
+  "african": 0.12,
+  "asian": 0.88,
+  "caucasian": 0.0
+ },
+ "toon": true,
+ "closed_shoes": true,
+ "mustache": true,
+ "hairline_mh": 0.058,
+ "hair_thick_mh": 0.007
+}

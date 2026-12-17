@@ -1,0 +1,60 @@
+{
+ "height": 1.72,
+ "build": 1.02,
+ "hair": true,
+ "toon": true,
+ "eye_scale": 1.22,
+ "neck_shorten": 0.012,
+ "neck_back": 0.008,
+ "neck_thick": 0.9,
+ "arm_thick": 1.02,
+ "name": "pak_rahman",
+ "head_scale": 1.08,
+ "hairline": 0.06,
+ "hair_style": {
+  "type": "neat",
+  "volume": 0.5,
+  "strands": 2,
+  "hairline": 0.06
+ },
+ "garments": {
+  "top": "kemeja",
+  "sleeve": "long",
+  "legs": "long",
+  "top_hem": 0.505,
+  "pants_top": 0.585,
+  "top_off": 0.0065
+ },
+ "colors": {
+  "skin": "#a77650",
+  "top": "#7a6a58",
+  "pants": "#3c3a36",
+  "shoes": "#3a2c24",
+  "strap": "#3a2c24",
+  "hair": "#2a2420",
+  "beard": "#2a2420",
+  "button": "#e2dccd",
+  "iris": "#3a2516"
+ },
+ "mh": {
+  "gender": 1.0,
+  "age": 0.6,
+  "muscle": 0.5,
+  "weight": 0.55,
+  "height": 0.55,
+  "proportions": 0.5,
+  "african": 0.15,
+  "asian": 0.85,
+  "caucasian": 0.0
+ },
+ "beard": {
+  "len": 0.15,
+  "full": 0.3
+ },
+ "mustache": false,
+ "preview_clip": "idle",
+ "preview_checks": [
+  "idle",
+  "ground_hug"
+ ]
+}

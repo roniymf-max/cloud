@@ -1,0 +1,62 @@
+{
+ "name": "tua",
+ "height": 1.66,
+ "head_scale": 1.06,
+ "build": 1.0,
+ "hair": true,
+ "hair_locks": false,
+ "hairline": 0.05,
+ "garments": {
+  "top": "gamis",
+  "sleeve": "long",
+  "legs": "none",
+  "top_hem": 0.5,
+  "top_off": 0.008
+ },
+ "colors": {
+  "skin": "#d0a27c",
+  "top": "#8a6a3f",
+  "hair": "#cfc8bd",
+  "beard": "#e2ddd3",
+  "imamah": "#f3eee2",
+  "shoes": "#5a3a22",
+  "strap": "#5a3a22",
+  "iris": "#3a2a1a",
+  "sash": "#e2d6b8",
+  "trim": "#4a3620"
+ },
+ "preview_clip": "sit_read",
+ "mh": {
+  "gender": 1.0,
+  "age": 0.92,
+  "muscle": 0.35,
+  "weight": 0.5,
+  "height": 0.45,
+  "proportions": 0.6,
+  "african": 0.05,
+  "asian": 0.25,
+  "caucasian": 0.7
+ },
+ "toon": true,
+ "mustache": true,
+ "beard": {
+  "len": 1.6,
+  "full": 1.0
+ },
+ "imamah": {
+  "bulk": 1.25
+ },
+ "brow": {
+  "thick": 1.1,
+  "arch": 0.4
+ },
+ "neck_shorten": 0.016,
+ "jubah": true,
+ "neck_back": 0.008,
+ "neck_thick": 0.88,
+ "arm_thick": 1.1,
+ "preview_checks": [
+  "sit_read",
+  "sit_write_qalam"
+ ]
+}

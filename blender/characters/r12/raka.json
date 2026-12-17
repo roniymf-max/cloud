@@ -1,0 +1,57 @@
+{
+ "name": "raka",
+ "height": 1.71,
+ "head_scale": 1.07,
+ "build": 1.0,
+ "hair": true,
+ "hairline": 0.056,
+ "garments": {
+  "top": "kaos",
+  "sleeve": "short",
+  "legs": "long",
+  "top_hem": 0.515,
+  "pants_top": 0.585
+ },
+ "colors": {
+  "skin": "#b37d55",
+  "top": "#c49a3e",
+  "rib": "#b48a34",
+  "pants": "#3a3d44",
+  "shoes": "#2b2622",
+  "strap": "#2b2622",
+  "hair": "#1c1511",
+  "iris": "#2a1a10"
+ },
+ "preview_clip": "sit_phone",
+ "mh": {
+  "gender": 1.0,
+  "age": 0.5,
+  "muscle": 0.5,
+  "weight": 0.5,
+  "height": 0.55,
+  "proportions": 0.6,
+  "african": 0.12,
+  "asian": 0.88,
+  "caucasian": 0.0
+ },
+ "toon": true,
+ "brow": {
+  "thick": 1.2,
+  "arch": 0.6
+ },
+ "hair_style": {
+  "type": "neat",
+  "volume": 0.7,
+  "part": 0.022,
+  "strands": 0,
+  "hairline": 0.062
+ },
+ "neck_shorten": 0.016,
+ "neck_thick": 0.88,
+ "preview_checks": [
+  "sit_phone",
+  "sit_read"
+ ],
+ "neck_back": 0.008,
+ "arm_thick": 1.12
+}

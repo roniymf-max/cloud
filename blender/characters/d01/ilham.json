@@ -1,0 +1,19 @@
+{
+ "name": "ilham",
+ "height": 1.70,
+ "head_scale": 1.13,
+ "kid": 0.18,
+ "build": 1.0,
+ "hair": true,
+ "hairline": 0.058,
+ "garments": {"top": "kemeja", "sleeve": "long", "legs": "long", "top_hem": 0.505, "pants_top": 0.585, "top_off": 0.0065},
+ "colors": {"skin": "#bd8459", "top": "#5f7f74", "pants": "#3b3530", "shoes": "#2a2420", "strap": "#2a2420", "hair": "#1a1310", "button": "#e8e2d4", "iris": "#3a2212"},
+ "preview_clip": "ground_hug",
+ "mh": {"gender": 1.0, "age": 0.45, "muscle": 0.5, "weight": 0.5, "height": 0.55, "proportions": 0.6, "african": 0.15, "asian": 0.85, "caucasian": 0.0},
+ "toon": true,
+ "closed_shoes": true,
+ "brow": {"thick": 1.15, "arch": 0.4},
+ "hair_style": {"type": "centre", "volume": 0.85, "strands": 0, "hairline": 0.06},
+ "neck_shorten": 0.018, "neck_back": 0.008, "neck_thick": 0.9, "arm_thick": 1.12,
+ "preview_checks": ["ground_hug", "ground_hug_sky", "dua", "kneel_give"]
+}

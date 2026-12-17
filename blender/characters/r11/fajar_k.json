@@ -1,0 +1,51 @@
+{
+ "name": "fajar_k",
+ "height": 1.67,
+ "head_scale": 1.0,
+ "build": 1.0,
+ "hair": true,
+ "hairline": 0.05,
+ "garments": {
+  "top": "kemeja",
+  "sleeve": "long",
+  "legs": "long",
+  "top_hem": 0.505,
+  "pants_top": 0.585,
+  "top_off": 0.007
+ },
+ "colors": {
+  "skin": "#a87650",
+  "top": "#f1ede4",
+  "pants": "#353a46",
+  "shoes": "#16130f",
+  "strap": "#16130f",
+  "hair": "#18130f",
+  "button": "#d8d2c2",
+  "iris": "#3a2416"
+ },
+ "preview_clip": "sit_phone",
+ "mh": {
+  "gender": 1.0,
+  "age": 0.58,
+  "muscle": 0.45,
+  "weight": 0.62,
+  "height": 0.47,
+  "proportions": 0.5,
+  "african": 0.18,
+  "asian": 0.8200000000000001,
+  "caucasian": 0.0
+ },
+ "toon": true,
+ "closed_shoes": true,
+ "hairline_mh": 0.056,
+ "hair_thick_mh": 0.008,
+ "neck_shorten": 0.016,
+ "neck_back": 0.008,
+ "neck_thick": 0.88,
+ "hair_style": {
+  "volume": 0.6,
+  "part": -0.014,
+  "strands": 1,
+  "hairline": 0.056
+ }
+}

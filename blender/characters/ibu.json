@@ -1,0 +1,35 @@
+{
+ "name": "ibu",
+ "height": 1.55,
+ "head_scale": 1.0,
+ "build": 1.02,
+ "female": 1.0,
+ "hijab": true,
+ "garments": {
+  "top": "gamis",
+  "sleeve": "long",
+  "legs": "none",
+  "top_hem": 0.5,
+  "top_off": 0.0075
+ },
+ "colors": {
+  "skin": "#c8966f",
+  "top": "#6b7449",
+  "hijab": "#e2d2b4",
+  "shoes": "#3a2b22",
+  "strap": "#6a4a32",
+  "hair": "#1a1512"
+ },
+ "preview_clip": "arrange",
+ "mh": {
+  "gender": 0.0,
+  "age": 0.6,
+  "muscle": 0.45,
+  "weight": 0.62,
+  "height": 0.45,
+  "proportions": 0.55,
+  "african": 0.15,
+  "asian": 0.85,
+  "caucasian": 0.0
+ }
+}

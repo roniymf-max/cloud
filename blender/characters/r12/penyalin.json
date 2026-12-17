@@ -1,0 +1,58 @@
+{
+ "name": "penyalin",
+ "height": 1.68,
+ "head_scale": 1.06,
+ "build": 1.0,
+ "hair": true,
+ "hair_locks": false,
+ "hairline": 0.05,
+ "garments": {
+  "top": "gamis",
+  "sleeve": "long",
+  "legs": "none",
+  "top_hem": 0.5,
+  "top_off": 0.008
+ },
+ "colors": {
+  "skin": "#c6956b",
+  "top": "#6b6a3a",
+  "hair": "#1a1410",
+  "beard": "#1a1410",
+  "imamah": "#d8c49a",
+  "shoes": "#5a3a22",
+  "strap": "#5a3a22",
+  "iris": "#2a1a10",
+  "sash": "#8a3a2a",
+  "trim": "#3a3a20"
+ },
+ "preview_clip": "sit_write_qalam",
+ "mh": {
+  "gender": 1.0,
+  "age": 0.38,
+  "muscle": 0.45,
+  "weight": 0.4,
+  "height": 0.5,
+  "proportions": 0.6,
+  "african": 0.1,
+  "asian": 0.4,
+  "caucasian": 0.5
+ },
+ "toon": true,
+ "mustache": true,
+ "beard": {
+  "len": 0.2,
+  "full": 0.35
+ },
+ "imamah": {
+  "bulk": 0.7
+ },
+ "brow": {
+  "thick": 1.0,
+  "arch": 0.7
+ },
+ "neck_shorten": 0.016,
+ "jubah": true,
+ "neck_back": 0.008,
+ "neck_thick": 0.88,
+ "arm_thick": 1.1
+}
