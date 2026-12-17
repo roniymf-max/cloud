@@ -141,7 +141,7 @@ export const Tadabur155: React.FC = () => {
     <AbsoluteFill style={{background: '#05080c'}}>
       <ThreeCanvas width={1080} height={1920} shadows camera={{fov: 34, near: 0.05, far: 200, position: [0, 1.4, 4.4]}}>
         <Director />
-        <NightStreet />
+        <NightStreet tramFar />
         <PostFX grade={GRADE} />
         {fontsReady && chars && (
           <>

@@ -333,8 +333,9 @@ const Sign: React.FC<{p: [number, number, number]; text: string; color: string}>
   );
 };
 
-const Tram: React.FC<{frame: number}> = ({frame}) => {
-  const z = -34 + frame * 0.09;
+const Tram: React.FC<{frame: number; far?: boolean}> = ({frame, far = false}) => {
+  // default: the tram drives toward the camera (Sabar, unchanged). far: parked in the distance, never crosses the set.
+  const z = far ? -58 : -34 + frame * 0.09;
   return (
     <group position={[-1.4, 0, z]}>
       <mesh position={[0, 1.2, 0]} castShadow>
@@ -355,7 +356,7 @@ const Tram: React.FC<{frame: number}> = ({frame}) => {
 
 // ---------- the street ----------
 
-export const NightStreet: React.FC = () => {
+export const NightStreet: React.FC<{tramFar?: boolean}> = ({tramFar = false}) => {
   const frame = useCurrentFrame();
   const asphalt = useMemo(() => asphaltTex(), []);
   const slab = useMemo(() => slabTex(), []);
@@ -418,7 +419,7 @@ export const NightStreet: React.FC = () => {
       <ParkedCar x={-2.9} z={-15} color="#5a1f22" />
       <Sign p={[-1.2, 2.6, -4.6]} text="KOPI" color="#ff4d3d" />
       <Sign p={[1.6, 3.3, -8]} text="CAFE" color="#ffc857" />
-      <Tram frame={frame} />
+      <Tram frame={frame} far={tramFar} />
       <ambientLight intensity={0.3} color="#3a5575" />
       <directionalLight position={[-2, 6, 3]} intensity={0.8} color="#9fb8d6" />
       <directionalLight position={[2.5, 3, -4]} intensity={1.1} color="#ffb27a" />
