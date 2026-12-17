@@ -4,5 +4,7 @@ Config.setVideoImageFormat('jpeg');
 Config.setOverwriteOutput(true);
 // WebGL needs a GPU-less chromium with SwiftShader; see README.
 Config.setChromiumOpenGlRenderer('swangle');
-// Use the container's pre-installed headless shell; Remotion's own download host is blocked here.
-Config.setBrowserExecutable('/opt/pw-browsers/chromium_headless_shell');
+// On the sandbox use the container's pre-installed headless shell; on GitHub runners (CI) let Remotion download its browser.
+import {existsSync} from 'node:fs';
+const LOCAL_SHELL = '/opt/pw-browsers/chromium_headless_shell';
+Config.setBrowserExecutable(existsSync(LOCAL_SHELL) ? LOCAL_SHELL : null);
