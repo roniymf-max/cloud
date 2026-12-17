@@ -7,7 +7,7 @@
  "neck_shorten": 0.012,
  "neck_back": 0.008,
  "neck_thick": 0.9,
- "arm_thick": 1.02,
+ "arm_thick": 0.93,
  "name": "fajar",
  "head_scale": 1.1,
  "hairline": 0.058,
@@ -50,5 +50,6 @@
  "preview_checks": [
   "idle",
   "ground_hug"
- ]
+ ],
+ "hand_scale": 1.0
 }
