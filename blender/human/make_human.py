@@ -171,7 +171,7 @@ for _k in ("neckbase", "neck", "headbase"):
 limb = 1 - 0.10 * FEM - 0.08 * KID
 for s in "LR":
     Rr.update({
-        f"clav_{s}": (0.034, 0.030), f"shoulder_{s}": (0.031 * limb * W, 0.032 * limb * W),
+        f"clav_{s}": (0.034, 0.030), f"shoulder_{s}": (0.031 * limb * W * SPEC.get("shoulder_rad", 1.0), 0.032 * limb * W * SPEC.get("shoulder_rad", 1.0)),
         f"arm_{s}": (0.025 * limb * W, 0.026 * limb * W), f"elbow_{s}": (0.020 * limb, 0.021 * limb),
         f"fore_{s}": (0.023 * limb, 0.021 * limb), f"wrist_{s}": (0.018 * limb, 0.014 * limb),
         f"palm_{s}": (0.0125 * limb, 0.0105 * limb),

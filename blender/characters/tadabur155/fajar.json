@@ -52,5 +52,6 @@
   "ground_hug"
  ],
  "hand_scale": 1.0,
- "shoulder_out": 0.012
+ "shoulder_out": 0.0,
+ "shoulder_rad": 1.3
 }
