@@ -91,11 +91,12 @@ P = {
 SHZ = 0.812 * H
 for s, sx in (("L", 1), ("R", -1)):
     P[f"clav_{s}"] = Vector((sx * 0.050 * H, 0.010 * H, 0.818 * H))
-    P[f"shoulder_{s}"] = Vector((sx * SHX, 0.008 * H, SHZ))
-    P[f"arm_{s}"] = Vector((sx * (SHX + 0.008 * H), 0.010 * H, 0.722 * H))
-    P[f"elbow_{s}"] = Vector((sx * (SHX + 0.014 * H), 0.014 * H, 0.630 * H))
-    P[f"fore_{s}"] = Vector((sx * (SHX + 0.018 * H), 0.008 * H, 0.585 * H))
-    P[f"wrist_{s}"] = Vector((sx * (SHX + 0.022 * H), -0.002 * H, 0.487 * H))
+    SHOUT = SPEC.get("shoulder_out", 0.0) * H   # push the arm chain outward: a shallower armpit (0 = unchanged)
+    P[f"shoulder_{s}"] = Vector((sx * (SHX + SHOUT), 0.008 * H, SHZ))
+    P[f"arm_{s}"] = Vector((sx * (SHX + SHOUT + 0.008 * H), 0.010 * H, 0.722 * H))
+    P[f"elbow_{s}"] = Vector((sx * (SHX + SHOUT + 0.014 * H), 0.014 * H, 0.630 * H))
+    P[f"fore_{s}"] = Vector((sx * (SHX + SHOUT + 0.018 * H), 0.008 * H, 0.585 * H))
+    P[f"wrist_{s}"] = Vector((sx * (SHX + SHOUT + 0.022 * H), -0.002 * H, 0.487 * H))
     P[f"hip_{s}"] = Vector((sx * 0.052 * H * W, 0.004 * H, 0.505 * H))
     P[f"thigh_{s}"] = Vector((sx * 0.052 * H * W, 0.000, 0.400 * H))
     P[f"knee_{s}"] = Vector((sx * 0.050 * H * W, -0.004 * H, 0.285 * H))

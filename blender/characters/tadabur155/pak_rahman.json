@@ -57,5 +57,6 @@
   "idle",
   "ground_hug"
  ],
- "hand_scale": 1.0
+ "hand_scale": 1.0,
+ "shoulder_out": 0.012
 }
