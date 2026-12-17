@@ -21,6 +21,7 @@ import {ToonTest} from './scenes/ToonTest';
 import {NightTest} from './scenes/NightTest';
 import {Sabar, DURATION_SABAR} from './scenes/Sabar';
 import {PosterSabar} from './scenes/PosterSabar';
+import {Tadabur155, DURATION_TADABUR155} from './scenes/Tadabur155';
 import {DURATION as DURATION_D} from './scenes/d01/timeline';
 import {DURATION as DURATION11} from './scenes/r11/timeline';
 import {Poster09} from './scenes/Poster09';
@@ -53,6 +54,7 @@ export const Root: React.FC = () => {
       <Composition id="Lineup" component={Lineup} durationInFrames={LINEUP_CLIPS.length * 90} fps={FPS} width={1080} height={1920} />
       <Composition id="Poster12" component={Poster12} durationInFrames={DURATION12} fps={FPS} width={1080} height={1920} />
       <Composition id="Duha" component={Duha} durationInFrames={DURATION_D} fps={FPS} width={1080} height={1920} />
+      <Composition id="Tadabur155" component={Tadabur155} durationInFrames={DURATION_TADABUR155} fps={FPS} width={1080} height={1920} />
       <Composition id="PosterSabar" component={PosterSabar} durationInFrames={1} fps={FPS} width={1080} height={1920} />
       <Composition id="Sabar" component={Sabar} durationInFrames={DURATION_SABAR} fps={FPS} width={1080} height={1920} />
       <Composition id="NightTest" component={NightTest} durationInFrames={144} fps={FPS} width={1080} height={1920} />
