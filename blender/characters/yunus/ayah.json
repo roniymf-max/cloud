@@ -1,0 +1,72 @@
+{
+ "height": 1.66,
+ "build": 1.06,
+ "hair": true,
+ "toon": true,
+ "eye_scale": 1.3,
+ "neck_shorten": 0.012,
+ "neck_back": 0.008,
+ "neck_thick": 0.85,
+ "arm_thick": 0.92,
+ "name": "ayah",
+ "head_scale": 1.14,
+ "hairline": 0.06,
+ "hair_style": {
+  "type": "neat",
+  "volume": 0.42,
+  "strands": 1,
+  "hairline": 0.06
+ },
+ "garments": {
+  "top": "kaos",
+  "sleeve": "short",
+  "legs": "long",
+  "top_hem": 0.505,
+  "pants_top": 0.585,
+  "top_off": 0.0065,
+  "neck_r": 0.05,
+  "cuffs": true
+ },
+ "colors": {
+  "skin": "#a8724c",
+  "top": "#6a3a34",
+  "pants": "#2e2c30",
+  "shoes": "#3a2c24",
+  "strap": "#3a2c24",
+  "hair": "#1a1614",
+  "beard": "#2a2420",
+  "button": "#e2dccd",
+  "iris": "#3a2516",
+  "rib": "#5a302a",
+  "cuff": "#5a302a",
+  "peci": "#1b1a1f"
+ },
+ "mh": {
+  "gender": 1.0,
+  "age": 0.62,
+  "muscle": 0.45,
+  "weight": 0.38,
+  "height": 0.5,
+  "proportions": 0.88,
+  "african": 0.15,
+  "asian": 0.85,
+  "caucasian": 0.0
+ },
+ "beard": {
+  "len": 0.1,
+  "full": 0.25
+ },
+ "mustache": true,
+ "preview_clip": "dua",
+ "preview_checks": [
+  "sit_hunch_phone",
+  "dua",
+  "walk"
+ ],
+ "hand_scale": 0.95,
+ "shoulder_rad": 1.3,
+ "shoulder_out": 0.0,
+ "leg_len": 1.08,
+ "nose": 0.85,
+ "peci": true
+}

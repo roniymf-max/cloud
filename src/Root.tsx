@@ -1,6 +1,17 @@
 import React from 'react';
-import {Composition} from 'remotion';
+import {Composition, Sequence} from 'remotion';
+
+/** the render workflow covers at most 5 x 900 frames per run: longer episodes render their rest as a "tail" composition */
+const TAIL_FROM = 4500;
+const tail = (C: React.FC): React.FC => () => (
+  <Sequence from={-TAIL_FROM} layout="none">
+    <C />
+  </Sequence>
+);
+const Renungan13B = tail(Renungan13);
+const YunusB = tail(Yunus);
 import {Renungan13, DURATION13} from './scenes/Renungan13';
+import {Yunus, DURATION_YUNUS} from './scenes/Yunus';
 import {Andalus, DURATION_ANDALUS} from './scenes/Andalus';
 import {Ayat07} from './scenes/Ayat07';
 import {Renungan09} from './scenes/Renungan09';
@@ -59,6 +70,9 @@ export const Root: React.FC = () => {
       <Composition id="Tadabur155" component={Tadabur155} durationInFrames={DURATION_TADABUR155} fps={FPS} width={1080} height={1920} />
       <Composition id="PosterSabar" component={PosterSabar} durationInFrames={1} fps={FPS} width={1080} height={1920} />
       <Composition id="Renungan13" component={Renungan13} durationInFrames={DURATION13} fps={FPS} width={1080} height={1920} />
+      <Composition id="Yunus" component={Yunus} durationInFrames={DURATION_YUNUS} fps={FPS} width={1080} height={1920} />
+      <Composition id="Renungan13B" component={Renungan13B} durationInFrames={DURATION13 - TAIL_FROM} fps={FPS} width={1080} height={1920} />
+      <Composition id="YunusB" component={YunusB} durationInFrames={DURATION_YUNUS - TAIL_FROM} fps={FPS} width={1080} height={1920} />
       <Composition id="Andalus" component={Andalus} durationInFrames={DURATION_ANDALUS} fps={FPS} width={1080} height={1920} />
       <Composition id="Sabar" component={Sabar} durationInFrames={DURATION_SABAR} fps={FPS} width={1080} height={1920} />
       <Composition id="NightTest" component={NightTest} durationInFrames={144} fps={FPS} width={1080} height={1920} />

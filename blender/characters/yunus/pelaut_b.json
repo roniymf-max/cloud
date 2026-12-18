@@ -1,0 +1,69 @@
+{
+ "name": "pelaut_b",
+ "height": 1.74,
+ "head_scale": 1.14,
+ "build": 1.02,
+ "hair": true,
+ "hair_locks": false,
+ "hairline": 0.05,
+ "garments": {
+  "top": "gamis",
+  "sleeve": "short",
+  "legs": "long",
+  "top_hem": 0.52,
+  "top_off": 0.008,
+  "pants_top": 0.55
+ },
+ "colors": {
+  "skin": "#a8704a",
+  "top": "#56687a",
+  "hair": "#141010",
+  "beard": "#241c18",
+  "imamah": "#7a2a22",
+  "shoes": "#5a3a22",
+  "strap": "#5a3a22",
+  "iris": "#3a2a1a",
+  "sash": "#3a3026",
+  "trim": "#5a4630",
+  "pants": "#4a3a2a"
+ },
+ "preview_clip": "give",
+ "mh": {
+  "gender": 1.0,
+  "age": 0.22,
+  "muscle": 0.6,
+  "weight": 0.55,
+  "height": 0.45,
+  "proportions": 0.6,
+  "african": 0.4,
+  "asian": 0.2,
+  "caucasian": 0.4
+ },
+ "toon": true,
+ "mustache": false,
+ "brow": {
+  "thick": 1.1,
+  "arch": 0.4
+ },
+ "neck_shorten": 0.016,
+ "jubah": false,
+ "neck_back": 0.008,
+ "neck_thick": 0.85,
+ "arm_thick": 1.05,
+ "preview_checks": [
+  "walk_box",
+  "give",
+  "worried"
+ ],
+ "shoulder_rad": 1.3,
+ "shoulder_out": 0.0,
+ "hand_scale": 0.95,
+ "eye_scale": 1.34,
+ "leg_len": 1.06,
+ "hair_style": {
+  "type": "neat",
+  "volume": 0.75,
+  "strands": 3,
+  "hairline": 0.06
+ }
+}
