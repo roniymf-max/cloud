@@ -111,3 +111,76 @@ export const DawnField: React.FC<{glow?: number}> = ({glow = 0.7}) => {
     </group>
   );
 };
+
+/** Pak Rahman's shop after the fire. mode: exterior (night, in front of the shop), interior (inside, soft grey light), dawn (outside at first light). */
+export const RuinShop: React.FC<{mode: 'exterior' | 'interior' | 'dawn'}> = ({mode}) => {
+  const char = '#4a4440';
+  const ash = '#6a625a';
+  const dawn = mode === 'dawn';
+  const ext = mode === 'exterior';
+  return (
+    <group>
+      <color attach="background" args={[mode === 'interior' ? '#1a1614' : dawn ? '#d98f6a' : '#1a1f2c']} />
+      <fog attach="fog" args={[mode === 'interior' ? '#1a1614' : dawn ? '#d98f6a' : '#1a1f2c', 5, 16]} />
+      {/* rim light from behind: separates the figures from the dark set */}
+      <directionalLight position={[0.5, 2.5, -4]} intensity={dawn ? 0.8 : 1.6} color={dawn ? '#ffd2a0' : '#ffb070'} />
+      <ambientLight intensity={dawn ? 1.0 : ext ? 1.1 : 0.9} color={dawn ? '#ffd2a6' : '#9aa6bd'} />
+      {ext && <pointLight position={[1.6, 2.2, 0.6]} color="#ffb868" intensity={3.2} distance={9} decay={2} />}
+      <directionalLight position={[-2, 3, 3]} intensity={dawn ? 1.5 : ext ? 2.2 : 1.4} color={dawn ? '#ffb27a' : '#b4c0d8'} />
+      {/* ground: wet ash and rubble */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -1]} receiveShadow>
+        <planeGeometry args={[9, 8]} />
+        <meshStandardMaterial color={ash} roughness={dawn ? 0.9 : 0.5} />
+      </mesh>
+      {/* the burned back wall with an empty window frame and a charred door */}
+      <mesh position={[0, 1.6, -2.6]} castShadow>
+        <boxGeometry args={[5.2, 3.2, 0.25]} />
+        <meshStandardMaterial color={char} roughness={0.95} />
+      </mesh>
+      <mesh position={[-1.2, 1.5, -2.45]}>
+        <boxGeometry args={[1.6, 1.4, 0.05]} />
+        <meshStandardMaterial color={dawn ? '#ffc58a' : '#2a2624'} emissive={dawn ? '#ffb070' : '#000000'} emissiveIntensity={dawn ? 1.2 : 0} toneMapped={false} />
+      </mesh>
+      <mesh position={[1.2, 1.1, -2.45]}>
+        <boxGeometry args={[1.0, 2.2, 0.05]} />
+        <meshStandardMaterial color="#0e0c0b" roughness={0.9} />
+      </mesh>
+      {/* side wall stubs, broken and blackened */}
+      {[-2.6, 2.6].map((x, i) => (
+        <mesh key={i} position={[x, 1.1, -1.4]} castShadow>
+          <boxGeometry args={[0.25, 2.2, 2.4]} />
+          <meshStandardMaterial color={char} roughness={0.95} />
+        </mesh>
+      ))}
+      {/* fallen rafters and rubble */}
+      {[[-0.8, 0.15, -0.9, 0.5], [0.3, 0.12, -1.3, 0.4], [1.1, 0.2, -0.6, 0.6], [-1.9, 0.1, -0.5, 0.35], [0.9, 0.08, -2.0, 0.3]].map(([x, y, z, s], i) => (
+        <mesh key={'r' + i} position={[x, y, z]} rotation={[0.2 * i, 0.4 * i, 0.15]} castShadow>
+          <boxGeometry args={[s, 0.22, s * 0.5]} />
+          <meshStandardMaterial color={char} roughness={0.95} />
+        </mesh>
+      ))}
+      {/* a charred pot and a few shards on the ash, the thing Pak Rahman picks up */}
+      <mesh position={[-0.15, 0.22, -0.9]}>
+        <cylinderGeometry args={[0.22, 0.18, 0.3, 14]} />
+        <meshStandardMaterial color="#120f0e" roughness={0.6} metalness={0.3} />
+      </mesh>
+      {/* first green shoot in the cracked ash at dawn */}
+      {dawn && (
+        <mesh position={[0.6, 0.12, -0.4]}>
+          <coneGeometry args={[0.05, 0.3, 6]} />
+          <meshStandardMaterial color="#7fb86a" emissive="#3c7a2c" emissiveIntensity={0.4} />
+        </mesh>
+      )}
+      {mode === 'interior' && (
+        <>
+          {/* a single cold window light across the ash and a dim lamp on the floor */}
+          <mesh position={[-1.2, 1.5, -2.42]}>
+            <planeGeometry args={[1.5, 1.3]} />
+            <meshStandardMaterial color="#6d7d96" emissive="#6d7d96" emissiveIntensity={0.5} toneMapped={false} />
+          </mesh>
+          <pointLight position={[-1.2, 1.5, -1]} color="#9fb3d6" intensity={2.6} distance={6} decay={2} />
+        </>
+      )}
+    </group>
+  );
+};
