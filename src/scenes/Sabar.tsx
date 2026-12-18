@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import {Character, DrawOnMount, useCharacters, ClipKey, PathKey, FaceKey} from '../components/Character';
 import {useFonts} from '../components/fonts';
 import {NightStreet} from '../components/night/NightStreet';
+import {HomeRoom, DawnField} from '../components/sabar/Sets';
 import {PostFX, Grade} from '../components/PostFX';
 import {FPS} from '../config';
 
@@ -24,23 +25,23 @@ const win = (frame: number, a: number, b: number, d = 8) => interpolate(frame, [
 export const DURATION_SABAR = f(149.5);
 const ENDCARD_FROM = 145.2;
 
-const GRADE: Grade = {sat: 0.9, shadow: [-0.02, 0.0, 0.06], highlight: [0.05, 0.04, 0.02], contrast: 1.08, lift: 0.012, vignette: 0.62, bloom: 0.85, dof: 0.6};
+const GRADE: Grade = {sat: 0.9, shadow: [-0.02, 0.0, 0.06], highlight: [0.05, 0.04, 0.02], contrast: 1.08, lift: 0.012, vignette: 0.62, bloom: 0.3, dof: 0.3};
 
 // cue starts (seconds) from cues.json
 const CUE = {N1: 3.0, D1: 6.46, D2: 9.24, N2: 14.44, Q153: 20.22, N3: 35.05, D3: 41.55, N4: 46.69, Q155: 54.47,
   D4: 73.93, N5: 78.49, Q156: 85.15, D5: 104.11, D6: 109.69, Q157: 115.24, N6: 131.72, P1: 139.2};
 
-type Shot = {from: number; to: number; pos: [number, number, number]; look: [number, number, number]; fov: number};
+type Shot = {from: number; to: number; pos: [number, number, number]; look: [number, number, number]; fov: number; world: 'room' | 'street' | 'dawn'};
 const SHOTS: Shot[] = [
-  {from: 0, to: 3.0, pos: [0, 1.6, 6.5], look: [0, 1.5, -6], fov: 40},
-  {from: 3.0, to: 14.4, pos: [0.1, 1.45, 3.4], look: [0, 1.2, 0], fov: 34},
-  {from: 14.4, to: 34.6, pos: [0.0, 1.35, 2.6], look: [0, 1.25, -0.6], fov: 34},
-  {from: 34.6, to: 46.5, pos: [-0.35, 1.4, 1.7], look: [0, 1.25, -0.6], fov: 34},
-  {from: 46.5, to: 72.9, pos: [0.2, 1.35, 2.2], look: [0, 1.25, -0.3], fov: 34},
-  {from: 72.9, to: 103.0, pos: [0, 1.38, 1.9], look: [0, 1.25, -0.2], fov: 34},
-  {from: 103.0, to: 131.0, pos: [0.1, 1.45, 3.6], look: [0, 1.25, 0], fov: 34},
-  {from: 131.0, to: 139.0, pos: [0, 1.8, 6.5], look: [0, 1.5, -2], fov: 36},
-  {from: 139.0, to: 145.2, pos: [0, 1.6, 5.5], look: [0, 1.3, -1], fov: 34},
+  {from: 0, to: 3.0, pos: [0, 1.6, 6.5], look: [0, 1.5, -6], fov: 40, world: 'room'},
+  {from: 3.0, to: 14.4, pos: [0.1, 1.45, 3.4], look: [0, 1.2, 0], fov: 34, world: 'room'},
+  {from: 14.4, to: 34.6, pos: [0.0, 1.35, 2.6], look: [0, 1.25, -0.6], fov: 34, world: 'room'},
+  {from: 34.6, to: 46.5, pos: [-0.35, 1.4, 1.7], look: [0, 1.25, -0.6], fov: 34, world: 'room'},
+  {from: 46.5, to: 72.9, pos: [0.2, 1.35, 2.2], look: [0, 1.25, -0.3], fov: 34, world: 'street'},
+  {from: 72.9, to: 103.0, pos: [0, 1.38, 1.9], look: [0, 1.25, -0.2], fov: 34, world: 'room'},
+  {from: 103.0, to: 131.0, pos: [0.1, 1.45, 3.6], look: [0, 1.25, 0], fov: 34, world: 'dawn'},
+  {from: 131.0, to: 139.0, pos: [0, 1.8, 6.5], look: [0, 1.5, -2], fov: 36, world: 'dawn'},
+  {from: 139.0, to: 145.2, pos: [0, 1.6, 5.5], look: [0, 1.3, -1], fov: 34, world: 'dawn'},
 ];
 
 /** where each character stands in each shot (null = not in frame) */
@@ -225,7 +226,9 @@ export const Sabar: React.FC = () => {
     <AbsoluteFill style={{background: '#05080c'}}>
       <ThreeCanvas width={1080} height={1920} shadows camera={{fov: 34, near: 0.05, far: 200, position: [0, 1.4, 4.4]}}>
         <Director />
-        <NightStreet bare />
+        {SHOTS[shotIndex(frame / FPS)].world === 'street' && <NightStreet bare />}
+        {SHOTS[shotIndex(frame / FPS)].world === 'room' && <HomeRoom warm={0.6} moon={0.5} />}
+        {SHOTS[shotIndex(frame / FPS)].world === 'dawn' && <DawnField glow={0.7} />}
         <PostFX grade={GRADE} />
         {fontsReady && chars && (
           <>

@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import {Character, DrawOnMount, useCharacters, ClipKey, PathKey} from '../components/Character';
 import {useFonts} from '../components/fonts';
 import {NightStreet} from '../components/night/NightStreet';
+import {HomeRoom, DawnField} from '../components/sabar/Sets';
 import {PostFX, Grade} from '../components/PostFX';
 import {FPS} from '../config';
 
@@ -25,14 +26,14 @@ const AY = {155: [START, START + 18.66], 156: [START + 18.66, START + 38.82], 15
 const END_FROM = 56.0;
 export const DURATION_TADABUR155 = f(61.0);
 
-const GRADE: Grade = {sat: 0.85, shadow: [-0.02, 0.0, 0.06], highlight: [0.04, 0.035, 0.02], contrast: 1.1, lift: 0.014, vignette: 0.66, bloom: 0.8, dof: 0.6};
+const GRADE: Grade = {sat: 0.85, shadow: [-0.02, 0.0, 0.06], highlight: [0.04, 0.035, 0.02], contrast: 1.1, lift: 0.014, vignette: 0.66, bloom: 0.25, dof: 0.3};
 
-type Shot = {from: number; to: number; pos: [number, number, number]; look: [number, number, number]; fov: number};
+type Shot = {from: number; to: number; pos: [number, number, number]; look: [number, number, number]; fov: number; world: 'room' | 'street' | 'dawn'};
 const SHOTS: Shot[] = [
-  {from: 0, to: START + 18.66, pos: [0.0, 1.45, 5.6], look: [0, 1.2, -1.2], fov: 34},
-  {from: START + 18.66, to: START + 40.88, pos: [0.2, 1.25, 4.4], look: [0.05, 0.95, -0.5], fov: 38},
-  {from: START + 40.88, to: END_FROM, pos: [0.0, 1.7, 7.2], look: [0, 1.2, -2.5], fov: 40},
-  {from: END_FROM, to: 61, pos: [0, 1.6, 5.5], look: [0, 1.3, -1], fov: 34},
+  {from: 0, to: START + 18.66, pos: [0.0, 1.45, 5.6], look: [0, 1.2, -1.2], fov: 34, world: 'street'},
+  {from: START + 18.66, to: START + 40.88, pos: [0.2, 1.25, 4.4], look: [0.05, 0.95, -0.5], fov: 38, world: 'room'},
+  {from: START + 40.88, to: END_FROM, pos: [0.0, 1.7, 7.2], look: [0, 1.2, -2.5], fov: 40, world: 'dawn'},
+  {from: END_FROM, to: 61, pos: [0, 1.6, 5.5], look: [0, 1.3, -1], fov: 34, world: 'dawn'},
 ];
 const shotIndex = (s: number) => {
   const i = SHOTS.findIndex((x) => s >= x.from && s < x.to);
@@ -141,7 +142,9 @@ export const Tadabur155: React.FC = () => {
     <AbsoluteFill style={{background: '#05080c'}}>
       <ThreeCanvas width={1080} height={1920} shadows camera={{fov: 34, near: 0.05, far: 200, position: [0, 1.4, 4.4]}}>
         <Director />
-        <NightStreet tramFar />
+        {SHOTS[shotIndex(useCurrentFrame() / FPS)].world === 'street' && <NightStreet bare />}
+        {SHOTS[shotIndex(useCurrentFrame() / FPS)].world === 'room' && <HomeRoom warm={0.6} moon={0.5} />}
+        {SHOTS[shotIndex(useCurrentFrame() / FPS)].world === 'dawn' && <DawnField glow={0.7} />}
         <PostFX grade={GRADE} />
         {fontsReady && chars && (
           <>
