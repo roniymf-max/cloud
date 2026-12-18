@@ -1,0 +1,57 @@
+{
+ "name": "anak_b",
+ "height": 1.16,
+ "head_scale": 1.2,
+ "kid": 1.0,
+ "build": 0.95,
+ "hair": true,
+ "hairline": 0.05,
+ "garments": {
+  "top": "gamis",
+  "sleeve": "long",
+  "legs": "none",
+  "top_hem": 0.5,
+  "top_off": 0.0075,
+  "inner": true,
+  "khimar_front": 0.7,
+  "khimar_back": 0.68
+ },
+ "colors": {
+  "skin": "#c49470",
+  "top": "#8e5a44",
+  "hijab": "#c4a47c",
+  "shoes": "#5a3a2a",
+  "strap": "#5a3a2a",
+  "hair": "#1a1512",
+  "iris": "#2a1a10",
+  "pants": "#6a4030"
+ },
+ "preview_clip": "sit_read",
+ "mh": {
+  "gender": 0.0,
+  "age": 0.1,
+  "muscle": 0.5,
+  "weight": 0.5,
+  "height": 0.5,
+  "proportions": 0.5,
+  "african": 0.2,
+  "asian": 0.8,
+  "caucasian": 0.0
+ },
+ "toon": true,
+ "female": 1.0,
+ "hijab": true,
+ "neck_shorten": 0.0,
+ "neck_back": 0.008,
+ "neck_thick": 0.92,
+ "arm_thick": 1.05,
+ "preview_checks": [
+  "sit_read",
+  "walk",
+  "idle"
+ ],
+ "eye_scale": 1.42,
+ "hand_scale": 0.95,
+ "shoulder_rad": 1.3,
+ "shoulder_out": 0.0
+}

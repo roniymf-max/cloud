@@ -1,5 +1,6 @@
 import React from 'react';
 import {Composition} from 'remotion';
+import {Andalus, DURATION_ANDALUS} from './scenes/Andalus';
 import {Ayat07} from './scenes/Ayat07';
 import {Renungan09} from './scenes/Renungan09';
 import {Renungan10} from './scenes/Renungan10';
@@ -56,6 +57,7 @@ export const Root: React.FC = () => {
       <Composition id="Duha" component={Duha} durationInFrames={DURATION_D} fps={FPS} width={1080} height={1920} />
       <Composition id="Tadabur155" component={Tadabur155} durationInFrames={DURATION_TADABUR155} fps={FPS} width={1080} height={1920} />
       <Composition id="PosterSabar" component={PosterSabar} durationInFrames={1} fps={FPS} width={1080} height={1920} />
+      <Composition id="Andalus" component={Andalus} durationInFrames={DURATION_ANDALUS} fps={FPS} width={1080} height={1920} />
       <Composition id="Sabar" component={Sabar} durationInFrames={DURATION_SABAR} fps={FPS} width={1080} height={1920} />
       <Composition id="NightTest" component={NightTest} durationInFrames={144} fps={FPS} width={1080} height={1920} />
       <Composition id="ToonToon" component={() => <ToonTest shading="toon" />} durationInFrames={1} fps={FPS} width={1080} height={1920} />

@@ -1,0 +1,65 @@
+{
+ "name": "anak_a",
+ "height": 1.22,
+ "head_scale": 1.2,
+ "kid": 1.0,
+ "build": 0.95,
+ "hair": true,
+ "hairline": 0.06,
+ "garments": {
+  "top": "gamis",
+  "sleeve": "long",
+  "legs": "none",
+  "top_hem": 0.5,
+  "top_off": 0.0075,
+  "inner": true
+ },
+ "colors": {
+  "skin": "#c49470",
+  "top": "#8a7350",
+  "rib": "#b8975a",
+  "pants": "#5a4a38",
+  "shoes": "#4a3426",
+  "strap": "#4a3426",
+  "hair": "#1a1310",
+  "iris": "#3a2212",
+  "peci": "#ece3cf"
+ },
+ "preview_clip": "sit_read",
+ "mh": {
+  "gender": 1.0,
+  "age": 0.12,
+  "muscle": 0.5,
+  "weight": 0.5,
+  "height": 0.5,
+  "proportions": 0.5,
+  "african": 0.15,
+  "asian": 0.85,
+  "caucasian": 0.0
+ },
+ "toon": true,
+ "brow": {
+  "thick": 1.0,
+  "arch": 0.4
+ },
+ "hair_style": {
+  "type": "centre",
+  "volume": 0.9,
+  "strands": 0,
+  "hairline": 0.06
+ },
+ "neck_shorten": 0.02,
+ "neck_back": 0.008,
+ "neck_thick": 0.92,
+ "arm_thick": 1.1,
+ "preview_checks": [
+  "sit_read",
+  "walk",
+  "child_sad"
+ ],
+ "eye_scale": 1.42,
+ "peci": true,
+ "hand_scale": 0.95,
+ "shoulder_rad": 1.3,
+ "shoulder_out": 0.0
+}
