@@ -484,3 +484,14 @@ def build_clips(rig, H, hip_z, knee_z, stride=1.0):
                          {"Chest": (0.02 + 0.012 * math.sin(TAU * p), 0, 0), "Head": (0.16 + 0.015 * math.sin(TAU * p), 0, 0)})
     sample("dua", 4.0, DUA, 12)
     make_clip("dua_in", [(0.0, pose(REST_ARMS)), (1.2, DUA(0.0))])
+    # Renungan #13: the same du'a seated (on the mosque veranda edge)
+    def dua_arms(p):
+        return ({"UpperArm_L": (0.30, 0.15, 0.15), "UpperArm_R": (0.30, -0.15, -0.15), "LowerArm_L": (1.75 + 0.02 * math.sin(TAU * p), 0, 0),
+                 "LowerArm_R": (1.75 + 0.02 * math.sin(TAU * p), 0, 0), "Hand_L": (0.2, -1.8, 0.0), "Hand_R": (0.2, 1.8, 0.0)}
+                | fingers("L", 0.12, (0.1, 0.0)) | fingers("R", 0.12, (0.1, 0.0)))
+
+    def dua_body(p):
+        return {"Spine": (0.05, 0, 0), "Chest": (0.02 + 0.012 * math.sin(TAU * p), 0, 0), "Head": (0.2 + 0.015 * math.sin(TAU * p), 0, 0)}
+
+    sample("sit_dua", 4.0, lambda p: seated(dua_arms(p), dua_body(p)), 12)
+    make_clip("sit_dua_in", [(0.0, SIT_IDLE(0.0)), (1.2, seated(dua_arms(0.0), dua_body(0.0)))])

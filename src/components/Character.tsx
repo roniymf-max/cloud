@@ -47,15 +47,15 @@ export const useCharacters = <K extends string>(files: Record<K, string>) => {
 // Timelines. All frames are local to the enclosing <Sequence>.
 // ---------------------------------------------------------------------------
 export type ClipKey = {at: number; clip: string; loop?: boolean; fade?: number};
-export type PathKey = {at: number; x: number; z: number; rotY?: number; y?: number};
+export type PathKey = {at: number; x: number; z: number; rotY?: number; y?: number; /** reach this key at constant speed (no ease) */ lin?: boolean};
 export type FaceKey = {at: number; smile?: number; sad?: number; open?: number};
 export type HoldKey = {from: number; to: number; item: PropItem; hand?: 'L' | 'R'};
-export type PropItem = 'money50' | 'money20' | 'change' | 'note' | 'bag' | 'plastic' | 'phone' | 'box' | 'pen' | 'book' | 'qalam' | 'sheet' | 'bowl' | 'cbook';
+export type PropItem = 'money50' | 'money20' | 'change' | 'note' | 'bag' | 'plastic' | 'phone' | 'box' | 'pen' | 'book' | 'qalam' | 'sheet' | 'bowl' | 'cbook' | 'folder' | 'folder_open' | 'glass';
 
 /** optional per-prop screen texture (phone), set by the scene */
-export const PROP_TEX: {phone?: THREE.Texture} = {};
+export const PROP_TEX: {phone?: THREE.Texture; folderPage?: THREE.Texture} = {};
 
-const LOOPING = new Set(['idle', 'walk', 'walk_fast', 'talk', 'arrange', 'worried', 'wave', 'sit_idle', 'sit_type', 'sit_phone', 'sit_phone_still', 'stand_phone', 'stand_phone_still', 'sit_write', 'sit_point', 'sit_talk', 'sit_wait', 'lean_talk', 'run', 'walk_box', 'bed_phone', 'bed_phone_still', 'sit_hunch_phone', 'sit_hunch_still', 'sit_phone_lap', 'clap', 'sit_slump', 'sit_tired', 'stand_read', 'sit_read', 'walk_book', 'run_book', 'hurry_book', 'sit_write_qalam', 'ground_hug', 'ground_hug_sky', 'stand_open', 'kneel_hug_loop', 'kneel_pat', 'child_sad', 'child_hug', 'ask', 'dua']);
+const LOOPING = new Set(['idle', 'walk', 'walk_fast', 'talk', 'arrange', 'worried', 'wave', 'sit_idle', 'sit_type', 'sit_phone', 'sit_phone_still', 'stand_phone', 'stand_phone_still', 'sit_write', 'sit_point', 'sit_talk', 'sit_wait', 'lean_talk', 'run', 'walk_box', 'bed_phone', 'bed_phone_still', 'sit_hunch_phone', 'sit_hunch_still', 'sit_phone_lap', 'clap', 'sit_slump', 'sit_tired', 'stand_read', 'sit_read', 'walk_book', 'run_book', 'hurry_book', 'sit_write_qalam', 'ground_hug', 'ground_hug_sky', 'stand_open', 'kneel_hug_loop', 'kneel_pat', 'child_sad', 'child_hug', 'ask', 'dua', 'sit_dua']);
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
@@ -67,7 +67,8 @@ const lerpKeys = <T extends {at: number}>(keys: T[], frame: number, fields: (key
   const a = keys[i];
   const b = keys[Math.min(i + 1, keys.length - 1)];
   const span = b.at - a.at;
-  const t = span > 0 && frame > a.at ? smooth(Math.min(1, (frame - a.at) / span)) : 0;
+  const raw = Math.min(1, (frame - a.at) / span);
+  const t = span > 0 && frame > a.at ? ((b as {lin?: boolean}).lin ? raw : smooth(raw)) : 0;
   for (const f of fields) {
     const va = (a[f] as unknown as number | undefined) ?? defaults[f as string];
     const vb = (b[f] as unknown as number | undefined) ?? va;
@@ -201,6 +202,34 @@ const makeProp = (item: PropItem): THREE.Object3D => {
     const bk = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.022, 0.22), [edge, cover, cover, cover, edge, edge]);
     bk.name = 'cbook_body';
     g.add(bk);
+  } else if (item === 'folder') {
+    // a closed job-application folder (brown card) with papers inside, carried in one hand
+    const card = new THREE.MeshStandardMaterial({color: '#a8763c', roughness: 0.85});
+    const edge = new THREE.MeshStandardMaterial({color: '#f2ede0', roughness: 0.9});
+    const bk = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.016, 0.33), [edge, card, card, card, edge, edge]);
+    bk.name = 'folder_body';
+    g.add(bk);
+  } else if (item === 'folder_open') {
+    // the folder opened in both hands: the left flap is the brown card, the right shows the vacancy list
+    const card = new THREE.MeshStandardMaterial({color: '#a8763c', roughness: 0.85});
+    const page = PROP_TEX.folderPage ? new THREE.MeshStandardMaterial({map: PROP_TEX.folderPage, roughness: 0.9}) : new THREE.MeshStandardMaterial({color: '#f2ede0'});
+    const plain = new THREE.MeshStandardMaterial({color: '#f2ede0', roughness: 0.9});
+    for (const sd of [-1, 1]) {
+      const half = new THREE.Group();
+      const blk = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.006, 0.27), sd > 0 ? [plain, plain, page, card, plain, plain] : [card, card, card, card, card, card]);
+      blk.position.set(sd * 0.102, 0.003, 0);
+      half.add(blk);
+      half.rotation.z = -sd * 0.12;
+      g.add(half);
+    }
+    g.userData.palmGroup = true;
+  } else if (item === 'glass') {
+    // a glass of tea
+    const gl = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.032, 0.12, 14), new THREE.MeshPhysicalMaterial({color: '#ffffff', roughness: 0.05, transparent: true, opacity: 0.45}));
+    const tea = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.029, 0.09, 14), new THREE.MeshStandardMaterial({color: '#8a3a12', roughness: 0.2}));
+    gl.position.set(0, -0.06, 0.04);
+    tea.position.set(0, -0.07, 0.04);
+    g.add(gl, tea);
   } else if (item === 'qalam') {
     const pen = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0045, 0.17, 8), new THREE.MeshStandardMaterial({color: '#9a7243', roughness: 0.7}));
     pen.position.set(0, -0.07, 0.03);
@@ -374,7 +403,7 @@ export const Character: React.FC<Props> = ({asset, clips, path, face = [], holds
       const local = new THREE.Matrix4().copy(obj.parent!.matrixWorld).invert().multiply(m);
       local.decompose(obj.position, obj.quaternion, obj.scale);
     }
-    if ((item === 'phone' || item === 'book' || item === 'sheet') && obj.visible && inst.hands.L && inst.hands.R && inst.head) {
+    if ((item === 'phone' || item === 'book' || item === 'sheet' || item === 'folder_open') && obj.visible && inst.hands.L && inst.hands.R && inst.head) {
       // two-handed hold: put the phone between the palms, screen turned to the eyes
       inst.root.updateMatrixWorld(true);
       // palm centres (wrist .. middle-finger knuckle), so the phone rests on the palms, not the wrists
@@ -391,7 +420,7 @@ export const Character: React.FC<Props> = ({asset, clips, path, face = [], holds
         const eye = head.clone().add(new THREE.Vector3(0, 0.075, 0)).addScaledVector(fwd, 0.085);
         const mid = hl.clone().add(hr).multiplyScalar(0.5);
         const toEye = eye.clone().sub(mid).normalize();
-        const p0 = item === 'book' || item === 'sheet' ? mid.addScaledVector(toEye, 0.03).add(new THREE.Vector3(0, 0.02, 0)) : mid.addScaledVector(toEye, 0.022).add(new THREE.Vector3(0, 0.010, 0));
+        const p0 = item === 'book' || item === 'sheet' || item === 'folder_open' ? mid.addScaledVector(toEye, 0.03).add(new THREE.Vector3(0, 0.02, 0)) : mid.addScaledVector(toEye, 0.022).add(new THREE.Vector3(0, 0.010, 0));
         const Y = eye.clone().sub(p0).normalize();
         const up = new THREE.Vector3(0, 1, 0);
         const mZ = up.clone().addScaledVector(Y, -up.dot(Y)).normalize(); // screen top

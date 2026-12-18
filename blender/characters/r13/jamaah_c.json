@@ -1,0 +1,69 @@
+{
+ "height": 1.66,
+ "build": 0.88,
+ "hair": true,
+ "toon": true,
+ "eye_scale": 1.36,
+ "neck_shorten": 0.012,
+ "neck_back": 0.008,
+ "neck_thick": 0.86,
+ "arm_thick": 0.9,
+ "name": "jamaah_c",
+ "head_scale": 1.16,
+ "hairline": 0.056,
+ "hair_style": {
+  "type": "neat",
+  "volume": 0.55,
+  "strands": 1,
+  "hairline": 0.06
+ },
+ "garments": {
+  "top": "kemeja",
+  "sleeve": "long",
+  "legs": "long",
+  "top_hem": 0.505,
+  "pants_top": 0.585,
+  "top_off": 0.0065
+ },
+ "colors": {
+  "skin": "#b07c56",
+  "top": "#7a4b3a",
+  "pants": "#3a3530",
+  "shoes": "#3a2c24",
+  "strap": "#3a2c24",
+  "hair": "#1c1512",
+  "beard": "#8f8b86",
+  "button": "#e2dccd",
+  "iris": "#3a2414",
+  "peci": "#ece3cf"
+ },
+ "mh": {
+  "gender": 1.0,
+  "age": 0.5,
+  "muscle": 0.5,
+  "weight": 0.42,
+  "height": 0.55,
+  "proportions": 0.55,
+  "african": 0.15,
+  "asian": 0.85,
+  "caucasian": 0.0
+ },
+ "mustache": false,
+ "preview_clip": "sit_read",
+ "preview_checks": [
+  "idle",
+  "walk",
+  "sit_idle"
+ ],
+ "hand_scale": 0.95,
+ "shoulder_rad": 1.3,
+ "shoulder_out": 0.0,
+ "leg_len": 1.1,
+ "nose": 0.75,
+ "jaw": 0.88,
+ "brow": {
+  "thick": 1.3,
+  "arch": 0.35
+ },
+ "peci": true
+}
