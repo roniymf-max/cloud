@@ -7,11 +7,19 @@ on:
         description: "Remotion composition id, e.g. Sabar"
         required: true
         default: "Sabar"
+      frames:
+        description: "Total frames in the composition (Sabar 4485, Tadabur155 1830)"
+        required: true
+        default: "4485"
 
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 355
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,12 +27,44 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      - name: Render
+      - name: Render this part
+        env:
+          TOTAL: ${{ inputs.frames }}
+          PART: ${{ matrix.part }}
+          COMP: ${{ inputs.composition }}
         run: |
-          mkdir -p out
-          npx remotion render "${{ inputs.composition }}" "out/${{ inputs.composition }}-raw.mp4" --gl=swangle --concurrency=4 --timeout=180000 --crf=18
+          SIZE=900
+          START=$((PART*SIZE))
+          if [ "$START" -ge "$TOTAL" ]; then echo "nothing to render"; exit 0; fi
+          END=$((START+SIZE-1)); [ "$END" -ge "$TOTAL" ] && END=$((TOTAL-1))
+          mkdir -p out/parts
+          npx remotion render "$COMP" "out/parts/part-$PART.mp4" --frames=$START-$END --gl=swangle --concurrency=4 --timeout=180000 --crf=18
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.composition }}
-          path: out/
+          name: part-${{ matrix.part }}
+          path: out/parts/
+          if-no-files-found: ignore
           retention-days: 7
+
+  join:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          path: parts
+          merge-multiple: true
+      - name: Join and set loudness
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          cd parts; ls -1 part-*.mp4 | sort -V | sed "s/.*/file '&'/" > ../list.txt; cd ..
+          ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy joined.mp4
+          ffmpeg -v error -y -i joined.mp4 -c:v copy -af "alimiter=limit=0.89:level=false:attack=1:release=80" -c:a aac -b:a 192k final.mp4
+          mkdir -p final && mv final.mp4 final/${{ inputs.composition }}-final.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.composition }}-final
+          path: final/
+          retention-days: 14
