@@ -41,6 +41,13 @@ const toonMaterial = (src: THREE.MeshStandardMaterial) => {
     alphaTest: src.alphaTest,
   });
   if (/^Lashes/.test(name)) m.color.setRGB(0.02, 0.015, 0.012);
+  // anime eyes: a readable warm-brown iris around the dark pupil (source iris is almost black)
+  if (/^Iris/.test(name)) {
+    m.color.setRGB(0.42, 0.2, 0.08);
+    m.emissive.setRGB(0.13, 0.055, 0.02);
+  }
+  if (/^Pupil/.test(name)) m.color.setRGB(0.03, 0.012, 0.006);
+  if (/^Sclera/.test(name)) m.color.setRGB(0.86, 0.82, 0.78);
   // warmer, slightly deeper skin (sawo matang), closer to the Ayat #07 look
   if (SKINLIKE.test(name)) m.color.multiply(new THREE.Color(0.9, 0.78, 0.7));
   const rim = /^Eye|^Lashes|^Teeth|^Tongue|^MouthIn/.test(name) ? 0 : SKINLIKE.test(name) ? 0.22 : 0.16;
@@ -133,6 +140,8 @@ export const toonify = (root: THREE.Object3D) => {
     if (!(o as THREE.SkinnedMesh).isSkinnedMesh && ((SKINLIKE.test(srcName) && mesh.morphTargetDictionary) || /^Hair/.test(srcName))) headHulls.push(mesh);
     // no self cast-shadows on skin (they read as dirt/beards in cel shading)
     if (SKINLIKE.test(srcName)) mesh.receiveShadow = false;
+    // the khimar self-shadows into stair-step rings under close shadow maps: keep it clean like skin
+    if (/^Hijab/.test(srcName)) mesh.receiveShadow = false;
     const sk = o as THREE.SkinnedMesh;
     if (sk.isSkinnedMesh && !NO_OUTLINE.test(srcName) && o.parent) hulls.push([sk, o.parent]);
   });

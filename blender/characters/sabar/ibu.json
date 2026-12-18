@@ -1,15 +1,15 @@
 {
- "height": 1.58,
- "build": 1.0,
+ "height": 1.6,
+ "build": 0.9,
  "hair": true,
  "toon": true,
- "eye_scale": 1.22,
+ "eye_scale": 1.38,
  "neck_shorten": 0.016,
  "neck_back": 0.008,
- "neck_thick": 0.9,
- "arm_thick": 1.02,
+ "neck_thick": 0.85,
+ "arm_thick": 0.92,
  "name": "ibu",
- "head_scale": 1.1,
+ "head_scale": 1.18,
  "hairline": 0.05,
  "hijab": true,
  "garments": {
@@ -34,9 +34,9 @@
   "gender": 0.0,
   "age": 0.55,
   "muscle": 0.45,
-  "weight": 0.55,
+  "weight": 0.45,
   "height": 0.45,
-  "proportions": 0.55,
+  "proportions": 0.88,
   "african": 0.15,
   "asian": 0.85,
   "caucasian": 0.0
@@ -45,6 +45,12 @@
  "preview_clip": "idle",
  "preview_checks": [
   "idle",
-  "ground_hug"
- ]
+  "sit_idle"
+ ],
+ "hand_scale": 0.95,
+ "shoulder_rad": 1.3,
+ "shoulder_out": 0.0,
+ "leg_len": 1.08,
+ "nose": 0.8,
+ "jaw": 0.9
 }

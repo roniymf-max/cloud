@@ -138,6 +138,22 @@ for s, sx in (("L", 1), ("R", -1)):
     for _k in ["palm"] + [f"{a}{b}" for a in "imrpt" for b in range(4)]:
         P[f"{_k}_{s}"] = w + (P[f"{_k}_{s}"] - w) * HSC
 
+# anime proportions (leg_len > 1): longer legs and a shorter torso; the neck and head stay where they are
+LEG = SPEC.get("leg_len", 1.0)
+if abs(LEG - 1.0) > 1e-6:
+    HIP0, NECK0 = 0.505 * H, 0.832 * H
+    HIP1 = HIP0 * LEG
+    TS = (NECK0 - HIP1) / (NECK0 - HIP0)
+    LEG_KEYS = ("hip", "thigh", "knee", "calf", "ankle", "heel", "ball", "toe")
+    for _k, _v in list(P.items()):
+        if _v.z >= NECK0:
+            continue
+        if _k.split("_")[0] in LEG_KEYS:
+            P[_k] = Vector((_v.x, _v.y, _v.z * LEG))
+        else:
+            P[_k] = Vector((_v.x, _v.y, HIP1 + (_v.z - HIP0) * TS))
+    SHZ = HIP1 + (SHZ - HIP0) * TS
+
 # A-pose: the arm chain rotated out about the shoulder so it is clear of the torso
 APOSE = math.radians(24)
 ARM_KEYS = ("shoulder", "arm", "elbow", "fore", "wrist", "palm") + tuple(f"{a}{b}" for a in "imrpt" for b in range(4))

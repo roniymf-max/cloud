@@ -1,15 +1,15 @@
 {
- "height": 1.66,
- "build": 0.98,
+ "height": 1.7,
+ "build": 0.92,
  "hair": true,
  "toon": true,
- "eye_scale": 1.22,
+ "eye_scale": 1.3,
  "neck_shorten": 0.012,
  "neck_back": 0.008,
- "neck_thick": 0.9,
- "arm_thick": 1.02,
+ "neck_thick": 0.85,
+ "arm_thick": 0.92,
  "name": "bapak_hasan",
- "head_scale": 1.08,
+ "head_scale": 1.14,
  "hairline": 0.06,
  "hair_style": {
   "type": "neat",
@@ -39,10 +39,10 @@
  "mh": {
   "gender": 1.0,
   "age": 0.9,
-  "muscle": 0.4,
-  "weight": 0.5,
+  "muscle": 0.45,
+  "weight": 0.38,
   "height": 0.5,
-  "proportions": 0.5,
+  "proportions": 0.88,
   "african": 0.15,
   "asian": 0.85,
   "caucasian": 0.0
@@ -55,6 +55,11 @@
  "preview_clip": "ground_hug",
  "preview_checks": [
   "idle",
-  "ground_hug"
- ]
+  "sit_idle"
+ ],
+ "hand_scale": 0.95,
+ "shoulder_rad": 1.3,
+ "shoulder_out": 0.0,
+ "leg_len": 1.08,
+ "nose": 0.85
 }

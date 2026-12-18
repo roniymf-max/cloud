@@ -5,8 +5,7 @@ import {useThree} from '@react-three/fiber';
 import * as THREE from 'three';
 import {Character, DrawOnMount, useCharacters, ClipKey, PathKey, FaceKey} from '../components/Character';
 import {useFonts} from '../components/fonts';
-import {NightStreet} from '../components/night/NightStreet';
-import {HomeRoom, DawnField} from '../components/sabar/Sets';
+import {SabarSet, SabarPlace} from '../components/sabar/SabarSets';
 import {PostFX, Grade} from '../components/PostFX';
 import {FPS} from '../config';
 
@@ -25,47 +24,69 @@ const win = (frame: number, a: number, b: number, d = 8) => interpolate(frame, [
 export const DURATION_SABAR = f(149.5);
 const ENDCARD_FROM = 145.2;
 
-const GRADE: Grade = {sat: 0.9, shadow: [-0.02, 0.0, 0.06], highlight: [0.05, 0.04, 0.02], contrast: 1.08, lift: 0.012, vignette: 0.62, bloom: 0.3, dof: 0.3};
+const GRADES: Record<SabarPlace, Grade> = {
+  living: {sat: 0.95, shadow: [-0.02, 0.0, 0.04], highlight: [0.09, 0.05, -0.01], contrast: 1.18, lift: 0.0, vignette: 0.8, bloom: 0.4, dof: 0.35},
+  prayer: {sat: 0.8, shadow: [-0.05, 0.02, 0.07], highlight: [0.06, 0.045, 0.0], contrast: 1.28, lift: 0.0, vignette: 0.88, bloom: 0.35, dof: 0.35},
+  warung: {sat: 0.92, shadow: [-0.01, 0.0, 0.03], highlight: [0.06, 0.04, 0.0], contrast: 1.15, lift: 0.0, vignette: 0.75, bloom: 0.35, dof: 0.35},
+  bedroom: {sat: 0.82, shadow: [-0.05, 0.02, 0.07], highlight: [0.08, 0.045, -0.01], contrast: 1.28, lift: 0.0, vignette: 0.88, bloom: 0.35, dof: 0.35},
+  teras: {sat: 0.85, shadow: [-0.05, 0.02, 0.07], highlight: [0.09, 0.05, -0.01], contrast: 1.25, lift: 0.0, vignette: 0.85, bloom: 0.4, dof: 0.35},
+  street: {sat: 0.82, shadow: [-0.05, 0.02, 0.07], highlight: [0.08, 0.045, -0.01], contrast: 1.25, lift: 0.0, vignette: 0.85, bloom: 0.4, dof: 0.3},
+  opening: {sat: 0.98, shadow: [-0.02, 0.0, 0.04], highlight: [0.1, 0.05, -0.02], contrast: 1.18, lift: 0.0, vignette: 0.78, bloom: 0.55, dof: 0.3},
+};
 
 // cue starts (seconds) from cues.json
 const CUE = {N1: 3.0, D1: 6.46, D2: 9.24, N2: 14.44, Q153: 20.22, N3: 35.05, D3: 41.55, N4: 46.69, Q155: 54.47,
   D4: 73.93, N5: 78.49, Q156: 85.15, D5: 104.11, D6: 109.69, Q157: 115.24, N6: 131.72, P1: 139.2};
 
-type Shot = {from: number; to: number; pos: [number, number, number]; look: [number, number, number]; fov: number; world: 'room' | 'street' | 'dawn'};
+type V3 = [number, number, number];
+type Shot = {from: number; to: number; place: SabarPlace; p0: V3; p1: V3; l0: V3; l1: V3; fov: number};
+// nineteen shots, each place drawn from the naskah
 const SHOTS: Shot[] = [
-  {from: 0, to: 3.0, pos: [0, 1.6, 6.5], look: [0, 1.5, -6], fov: 40, world: 'room'},
-  {from: 3.0, to: 14.4, pos: [0.1, 1.45, 3.4], look: [0, 1.2, 0], fov: 34, world: 'room'},
-  {from: 14.4, to: 34.6, pos: [0.0, 1.35, 2.6], look: [0, 1.25, -0.6], fov: 34, world: 'room'},
-  {from: 34.6, to: 46.5, pos: [-0.35, 1.4, 1.7], look: [0, 1.25, -0.6], fov: 34, world: 'room'},
-  {from: 46.5, to: 72.9, pos: [0.2, 1.35, 2.2], look: [0, 1.25, -0.3], fov: 34, world: 'street'},
-  {from: 72.9, to: 103.0, pos: [0, 1.38, 1.9], look: [0, 1.25, -0.2], fov: 34, world: 'room'},
-  {from: 103.0, to: 131.0, pos: [0.1, 1.45, 3.6], look: [0, 1.25, 0], fov: 34, world: 'dawn'},
-  {from: 131.0, to: 139.0, pos: [0, 1.8, 6.5], look: [0, 1.5, -2], fov: 36, world: 'dawn'},
-  {from: 139.0, to: 145.2, pos: [0, 1.6, 5.5], look: [0, 1.3, -1], fov: 34, world: 'dawn'},
+  {from: 0, to: 3.0, place: 'street', p0: [0.4, 1.6, 8.5], p1: [0.4, 1.5, 7.8], l0: [0, 1.4, -1.5], l1: [0, 1.4, -1.5], fov: 40},
+  // 1. Dina waits on the sofa at dusk, Ibu comes to her
+  {from: 3.0, to: 8.0, place: 'living', p0: [2.3, 1.55, 2.4], p1: [1.9, 1.45, 1.7], l0: [-0.6, 0.8, -1.4], l1: [-0.7, 0.8, -1.4], fov: 40},
+  {from: 8.0, to: 14.4, place: 'living', p0: [0.8, 1.25, 0.9], p1: [0.6, 1.2, 0.6], l0: [-0.8, 0.85, -1.4], l1: [-0.8, 0.85, -1.45], fov: 36},
+  // 2. Bapak Hasan at prayer (ayat 153)
+  {from: 14.4, to: 20.2, place: 'prayer', p0: [0.9, 1.7, 1.9], p1: [0.7, 1.6, 1.4], l0: [-0.2, 1.2, -2.0], l1: [-0.2, 1.2, -2.0], fov: 40},
+  {from: 20.2, to: 27.5, place: 'prayer', p0: [-1.3, 1.45, -2.05], p1: [-1.15, 1.42, -1.9], l0: [0.2, 1.45, -0.85], l1: [0.2, 1.45, -0.85], fov: 34},
+  {from: 27.5, to: 34.6, place: 'prayer', p0: [0.25, 3.4, 0.1], p1: [0.25, 3.0, -0.2], l0: [0.2, 0, -0.95], l1: [0.2, 0, -0.95], fov: 44},
+  // 3. The empty warung, the clock (N3, D3)
+  {from: 34.6, to: 40.5, place: 'warung', p0: [1.6, 1.5, 3.8], p1: [1.2, 1.45, 3.0], l0: [0, 1.1, -1.2], l1: [0, 1.15, -1.2], fov: 38},
+  {from: 40.5, to: 46.5, place: 'warung', p0: [-0.6, 1.5, 0.9], p1: [-0.45, 1.48, 0.6], l0: [0.3, 1.55, -1.2], l1: [0.3, 1.6, -1.2], fov: 32},
+  // 4. Dina reads the mushaf in her room, rain at the window (ayat 155)
+  {from: 46.5, to: 54.4, place: 'bedroom', p0: [1.6, 1.6, 1.4], p1: [1.3, 1.5, 1.0], l0: [-1.3, 0.8, -1.3], l1: [-1.3, 0.8, -1.3], fov: 40},
+  {from: 54.4, to: 63.5, place: 'bedroom', p0: [0.1, 1.2, -0.2], p1: [-0.1, 1.15, -0.35], l0: [-1.45, 0.9, -1.2], l1: [-1.45, 0.9, -1.2], fov: 34},
+  {from: 63.5, to: 72.9, place: 'bedroom', p0: [1.1, 1.45, -1.6], p1: [0.9, 1.4, -1.7], l0: [-1.3, 0.9, -1.15], l1: [-1.3, 0.9, -1.15], fov: 36},
+  // 5. The announcement; Ibu holds her (D4, N5, ayat 156)
+  {from: 72.9, to: 78.4, place: 'bedroom', p0: [0.0, 1.15, -0.3], p1: [-0.15, 1.1, -0.45], l0: [-1.45, 0.95, -1.2], l1: [-1.45, 0.95, -1.2], fov: 32},
+  {from: 78.4, to: 90.0, place: 'bedroom', p0: [1.4, 1.5, 0.9], p1: [1.0, 1.35, 0.4], l0: [-1.2, 0.8, -1.2], l1: [-1.2, 0.8, -1.2], fov: 38},
+  {from: 90.0, to: 103.0, place: 'bedroom', p0: [0.2, 1.1, 0.2], p1: [0.0, 1.05, -0.05], l0: [-1.2, 0.85, -1.2], l1: [-1.2, 0.85, -1.2], fov: 34},
+  // 6. The veranda after the rain: the talk (D5, D6, ayat 157)
+  {from: 103.0, to: 109.6, place: 'teras', p0: [1.6, 1.4, 3.6], p1: [1.3, 1.35, 2.9], l0: [-1.1, 0.9, -1.4], l1: [-1.1, 0.9, -1.4], fov: 36},
+  {from: 109.6, to: 115.2, place: 'teras', p0: [0.4, 1.1, 0.6], p1: [0.2, 1.05, 0.35], l0: [-1.2, 0.95, -1.4], l1: [-1.2, 0.95, -1.4], fov: 34},
+  {from: 115.2, to: 131.0, place: 'teras', p0: [0.3, 1.2, 0.9], p1: [0.8, 2.2, 4.2], l0: [-1.2, 0.9, -1.4], l1: [-0.8, 1.3, -1.6], fov: 36},
+  // N6: the house from the street; P1: next morning, the shutter goes up
+  {from: 131.0, to: 139.0, place: 'street', p0: [0.5, 1.3, 7.5], p1: [0.3, 2.4, 6.5], l0: [0, 1.4, -1.5], l1: [0, 1.5, -1.5], fov: 40},
+  {from: 139.0, to: 149.5, place: 'opening', p0: [0.6, 1.3, 3.6], p1: [0.4, 1.4, 2.8], l0: [0, 1.4, -1.2], l1: [0, 1.5, -1.2], fov: 40},
 ];
-
-/** where each character stands in each shot (null = not in frame) */
-type Stand = {x: number; z: number; rot: number} | null;
-const CAST: Record<'bapak' | 'dina' | 'ibu', Stand[]> = {
-  bapak: [null, null, {x: 0, z: -0.6, rot: 0}, {x: 0, z: -0.6, rot: 0}, null, null, {x: -0.55, z: -0.1, rot: 0}, {x: -0.6, z: -0.4, rot: 0}, null],
-  dina: [null, {x: -0.55, z: 0.2, rot: 0}, null, null, {x: 0, z: 0, rot: 0}, {x: 0, z: 0, rot: 0}, {x: 0.55, z: 0.1, rot: 0}, {x: 0.6, z: -0.2, rot: 0}, null],
-  ibu: [null, {x: 0.6, z: 0.0, rot: 0}, null, null, null, null, null, null, {x: 0, z: 0, rot: 0}],
-};
 const shotIndex = (s: number) => {
   const i = SHOTS.findIndex((x) => s >= x.from && s < x.to);
   return i === -1 ? SHOTS.length - 1 : i;
 };
+const mixV = (a: V3, b: V3, k: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 
-/** camera director: hard cuts between shots, a slight handheld drift */
+/** each shot eases from its start framing to its end framing, with a faint handheld breath */
 const Director: React.FC = () => {
   const frame = useCurrentFrame();
-  const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
+  const camera = useThree((st) => st.camera) as THREE.PerspectiveCamera;
   const s = frame / FPS;
   const sh = SHOTS[shotIndex(s)];
-  const t = s * 1.3;
   const prog = Math.min(1, Math.max(0, (s - sh.from) / (sh.to - sh.from)));
-  camera.position.set(sh.pos[0] + 0.012 * Math.sin(t), sh.pos[1] + 0.008 * Math.sin(t * 0.7), sh.pos[2] - 0.35 * prog);
-  camera.lookAt(new THREE.Vector3(sh.look[0], sh.look[1], sh.look[2]));
+  const k = prog * prog * (3 - 2 * prog);
+  const p = mixV(sh.p0, sh.p1, k);
+  const l = mixV(sh.l0, sh.l1, k);
+  camera.position.set(p[0] + 0.008 * Math.sin(s * 1.1), p[1] + 0.005 * Math.sin(s * 0.8), p[2]);
+  camera.lookAt(new THREE.Vector3(l[0], l[1], l[2]));
   if (camera.fov !== sh.fov) {
     camera.fov = sh.fov;
     camera.updateProjectionMatrix();
@@ -73,28 +94,77 @@ const Director: React.FC = () => {
   return null;
 };
 
-// expressions follow the verses: Dina's grief in 155 and 156, relief in 157; Bapak's hope in 153 and 157
-const faceFor = (who: 'bapak' | 'dina' | 'ibu'): FaceKey[] => {
-  if (who === 'dina') return [{at: f(46.5), sad: 0.7}, {at: f(72.9), sad: 0.8}, {at: f(103), sad: 0.4}, {at: f(115.2), sad: 0.1, smile: 0.4}];
-  if (who === 'bapak') return [{at: f(14.4), smile: 0.1}, {at: f(34.6), sad: 0.4}, {at: f(115.2), smile: 0.5}];
-  return [];
+// paths: [time, x, z, rotY, jump (cut), y]
+type PE = [number, number, number, number, boolean?, number?];
+const path = (list: PE[]): PathKey[] => {
+  const out: PathKey[] = [];
+  list.forEach(([t, x, z, r, jump, y], i) => {
+    if (jump && i > 0) out.push({...out[out.length - 1], at: f(t) - 1});
+    out.push({at: f(t), x, z, rotY: r, y: y ?? 0});
+  });
+  return out;
 };
+const PI = Math.PI;
+const TERAS_Y = 0.08;
 
-const clipsFor = (who: 'bapak' | 'dina' | 'ibu'): ClipKey[] => {
-  if (who === 'bapak') return [{at: 0, clip: 'idle', fade: 0}, {at: f(16.2), clip: 'dua', fade: 14}];
-  if (who === 'dina') return [{at: 0, clip: 'idle', fade: 0}, {at: f(46.5), clip: 'walk', fade: 8}, {at: f(53.0), clip: 'idle', fade: 10}];
-  return [{at: 0, clip: 'idle', fade: 0}];
-};
-const pathFor = (who: 'bapak' | 'dina' | 'ibu'): PathKey[] => {
-  const base: PathKey[] = CAST[who].flatMap((st, i) => (st ? [{at: f(SHOTS[i].from), x: st.x, z: st.z, rotY: st.rot, y: 0}] : []));
-  if (who !== 'dina') return base;
-  // Dina walks from the back of the street toward the camera during ayat 155, then stands
-  return [
-    ...base.filter((k) => k.at < f(46.5)),
-    {at: f(46.5), x: 0.1, z: -3.2, rotY: 0, y: 0},
-    {at: f(53.0), x: 0.0, z: 0.0, rotY: 0, y: 0},
-    {at: f(72.9), x: 0.0, z: 0.0, rotY: 0, y: 0},
-  ];
+const DINA_PATH = path([
+  [0, -1.15, -1.55, 0], [14.4, -1.15, -1.55, 0],
+  [46.5, -1.5, -1.2, PI / 2, true], [103.0, -1.5, -1.2, PI / 2],
+  [103.0 + 0.04, -0.85, -1.4, 0, true, TERAS_Y], [149.5, -0.85, -1.4, 0, false, TERAS_Y],
+]);
+const DINA_CLIPS: ClipKey[] = [
+  {at: 0, clip: 'sit_phone_still', fade: 0},
+  {at: f(46.5), clip: 'sit_read', fade: 1},
+  {at: f(72.9), clip: 'sit_phone_still', fade: 1},
+  {at: f(75.2), clip: 'sit_slump', fade: 16},
+  {at: f(103.0), clip: 'sit_idle', fade: 1},
+  {at: f(109.6), clip: 'sit_talk', fade: 10},
+  {at: f(116.5), clip: 'sit_look_up', fade: 18},
+];
+const DINA_HOLDS = [
+  {from: f(0), to: f(14.4), item: 'phone' as const, hand: 'R' as const},
+  {from: f(46.5), to: f(72.9), item: 'book' as const, hand: 'R' as const},
+  {from: f(72.9), to: f(103.0), item: 'phone' as const, hand: 'R' as const},
+];
+const DINA_SHADING: 'toon' | 'soft' = 'toon';
+const DINA_FACE: FaceKey[] = [{at: f(3.0), sad: 0.35}, {at: f(46.5), sad: 0.5}, {at: f(73.0), sad: 0.9}, {at: f(103.0), sad: 0.4}, {at: f(115.2), sad: 0.05, smile: 0.4}];
+
+const IBU_PATH = path([
+  [0, 0.4, -0.85, -2.1], [8.0, 0.4, -0.85, -2.1], [9.0, -0.4, -1.2, -1.9],
+  [78.4, 1.6, 0.5, -2.0, true], [81.4, -0.9, -1.15, -PI / 2], [149.5, -0.9, -1.15, -PI / 2],
+]);
+const IBU_CLIPS: ClipKey[] = [
+  {at: 0, clip: 'arrange', fade: 0},
+  {at: f(8.0), clip: 'walk', fade: 8},
+  {at: f(9.0), clip: 'lean_talk', fade: 10},
+  {at: f(78.4), clip: 'walk', fade: 1},
+  {at: f(81.4), clip: 'kneel_hug_loop', fade: 12},
+];
+const IBU_FACE: FaceKey[] = [{at: f(3.0), smile: 0.25}, {at: f(78.4), sad: 0.6}];
+
+const BAPAK_PATH = path([
+  [0, 0.2, -0.85, PI], [34.6, 0.2, -0.85, PI],
+  [34.6 + 0.04, 0.3, -1.25, 0, true], [46.5, 0.3, -1.25, 0],
+  [103.0, -1.55, -1.4, 0, true, TERAS_Y], [139.0, -1.55, -1.4, 0, false, TERAS_Y],
+  [139.0 + 0.04, 0.0, 0.35, PI, true], [149.5, 0.0, 0.35, PI],
+]);
+const BAPAK_CLIPS: ClipKey[] = [
+  {at: 0, clip: 'idle', fade: 0},
+  {at: f(14.6), clip: 'dua_in', fade: 10},
+  {at: f(16.0), clip: 'dua', fade: 14},
+  {at: f(34.6), clip: 'arrange', fade: 1},
+  {at: f(40.6), clip: 'look_around', fade: 10},
+  {at: f(43.2), clip: 'worried', fade: 16},
+  {at: f(103.0), clip: 'sit_talk', fade: 1},
+  {at: f(110.0), clip: 'sit_idle', fade: 14},
+  {at: f(139.0), clip: 'stand_open', fade: 1},
+];
+const BAPAK_FACE: FaceKey[] = [{at: f(14.4), sad: 0.2}, {at: f(34.6), sad: 0.5}, {at: f(115.2), sad: 0.0, smile: 0.45}];
+
+const ON = {
+  dina: (s: number) => (s >= 3.0 && s < 14.4) || (s >= 46.5 && s < 139.0),
+  ibu: (s: number) => (s >= 3.0 && s < 14.4) || (s >= 78.4 && s < 103.0),
+  bapak: (s: number) => (s >= 14.4 && s < 46.5) || (s >= 103.0 && s < 145.2),
 };
 
 // ---------- overlays ----------
@@ -134,10 +204,10 @@ const AyahCard: React.FC = () => {
   const o = interpolate(frame, [f(a.from), f(a.from) + 12, f(a.to) - 10, f(a.to)], [0, 1, 1, 0], cl);
   return (
     <AbsoluteFill style={{opacity: o}}>
-      <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 900, background: 'linear-gradient(rgba(0,0,0,0), rgba(0,0,0,0.55) 60%, rgba(0,0,0,0.7))'}} />
-      <div style={{position: 'absolute', left: 60, right: 60, bottom: 430, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center'}}>
-        <div style={{fontFamily: 'Amiri Quran', fontSize: 80, lineHeight: 1.9, direction: 'rtl', color: '#fff6e4', textShadow: SHADOW}}>{a.ar}</div>
-        <div style={{fontFamily: 'Noto Serif', fontWeight: 700, fontSize: 40, lineHeight: 1.3, color: '#ffffff', textShadow: SHADOW, marginTop: 10, maxWidth: 900}}>{a.id}</div>
+      <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 700, background: 'linear-gradient(rgba(0,0,0,0), rgba(0,0,0,0.5) 55%, rgba(0,0,0,0.72))'}} />
+      <div style={{position: 'absolute', left: 60, right: 60, bottom: 190, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center'}}>
+        <div style={{fontFamily: 'Amiri Quran', fontSize: 62, lineHeight: 1.75, direction: 'rtl', color: '#fff6e4', textShadow: SHADOW}}>{a.ar}</div>
+        <div style={{fontFamily: 'Noto Serif', fontWeight: 700, fontSize: 32, lineHeight: 1.3, color: '#ffffff', textShadow: SHADOW, marginTop: 6, maxWidth: 900}}>{a.id}</div>
         <div style={{fontFamily: 'Inter', fontWeight: 700, fontSize: 22, letterSpacing: 4, color: GOLD, textShadow: SHADOW, marginTop: 16}}>QS. AL-BAQARAH [2]: {a.n}</div>
       </div>
     </AbsoluteFill>
@@ -186,7 +256,7 @@ const Watermark: React.FC = () => {
   return (
     <AbsoluteFill style={{opacity: o, pointerEvents: 'none'}}>
       <div style={{position: 'absolute', left: 45, top: 239, height: 48, padding: '0 20px', boxSizing: 'border-box', borderRadius: 11, background: 'rgba(22, 20, 26, 0.82)', display: 'flex', alignItems: 'center', fontFamily: 'Inter', fontWeight: 700, fontSize: 27, color: '#f4efe6'}}>
-        Tadabur&nbsp;<span style={{color: '#ec8a3c'}}>Qur’an</span>
+        Tadabbur&nbsp;<span style={{color: '#ec8a3c'}}>Qur’an</span>
       </div>
       <Img src={staticFile('brand/logo-mark.png')} style={{position: 'absolute', right: 66, top: 238, width: 70, opacity: 0.62}} />
     </AbsoluteFill>
@@ -220,25 +290,28 @@ export const Sabar: React.FC = () => {
     bapak: 'models/sabar/bapak_hasan.glb', dina: 'models/sabar/dina.glb', ibu: 'models/sabar/ibu.glb',
   });
   const s = frame / FPS;
-  const inShot = (who: 'bapak' | 'dina' | 'ibu') => CAST[who][shotIndex(s)] !== null;
+  const place = SHOTS[shotIndex(s)].place;
+  const shutter = interpolate(s, [139.6, 143.5], [0, 1], cl);
   const fade = interpolate(frame, [0, 12], [1, 0], cl);
   return (
     <AbsoluteFill style={{background: '#05080c'}}>
       <ThreeCanvas width={1080} height={1920} shadows camera={{fov: 34, near: 0.05, far: 200, position: [0, 1.4, 4.4]}}>
         <Director />
-        {SHOTS[shotIndex(frame / FPS)].world === 'street' && <NightStreet bare />}
-        {SHOTS[shotIndex(frame / FPS)].world === 'room' && <HomeRoom warm={0.6} moon={0.5} />}
-        {SHOTS[shotIndex(frame / FPS)].world === 'dawn' && <DawnField glow={0.7} />}
-        <PostFX grade={GRADE} />
+        <SabarSet place={place} shutter={place === 'opening' ? shutter : 1} />
+        <PostFX grade={GRADES[place]} />
         {fontsReady && chars && (
           <>
-            {(['bapak', 'dina', 'ibu'] as const).map((who) => (
-              <Character key={who} asset={chars[who]} clips={clipsFor(who)} path={pathFor(who)} face={faceFor(who)} shading="toon" visible={inShot(who)} />
-            ))}
+            <Character asset={chars.dina} clips={DINA_CLIPS} path={DINA_PATH} holds={DINA_HOLDS} face={DINA_FACE} shading={DINA_SHADING} visible={ON.dina(s)} blinkSeed={2} />
+            <Character asset={chars.ibu} clips={IBU_CLIPS} path={IBU_PATH} face={IBU_FACE} shading="toon" visible={ON.ibu(s)} blinkSeed={5} />
+            <Character asset={chars.bapak} clips={BAPAK_CLIPS} path={BAPAK_PATH} face={BAPAK_FACE} shading="toon" visible={ON.bapak(s)} blinkSeed={9} />
             <DrawOnMount />
           </>
         )}
       </ThreeCanvas>
+      <AbsoluteFill style={{pointerEvents: 'none'}}>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 150, background: '#000'}} />
+        <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 150, background: '#000'}} />
+      </AbsoluteFill>
       {fontsReady && (
         <>
           <TitleCard />
