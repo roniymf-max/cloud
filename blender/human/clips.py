@@ -496,3 +496,33 @@ def build_clips(rig, H, hip_z, knee_z, stride=1.0):
 
     sample("sit_dua", 4.0, lambda p: seated(dua_arms(p), dua_body(p)), 12)
     make_clip("sit_dua_in", [(0.0, SIT_IDLE(0.0)), (1.2, seated(dua_arms(0.0), dua_body(0.0)))])
+
+    # ------------------------------------------------------------------
+    # Tadabbur Al-Mu'minun 111-114: an old man seated on his heels on a prayer mat
+    # ------------------------------------------------------------------
+    HDROP = hip_z - 0.165 * H
+
+    def heel(armd, body):
+        # knees on the mat, thighs sloping down to them, shins flat along the floor under the body
+        legs = {"UpperLeg_L": (1.02, 0, 0.08), "UpperLeg_R": (1.02, 0, -0.08), "LowerLeg_L": (-2.58, 0, 0), "LowerLeg_R": (-2.58, 0, 0),
+                "Foot_L": (0.95, 0, 0), "Foot_R": (0.95, 0, 0)}
+        return pose(armd, legs, body, hips_drop=HDROP, hips_fwd=-0.035 * H)
+
+    # hands resting on the thighs, palms down, fingers soft
+    def lap(p=0.0, cnt=0.0):
+        return (arms(0.36, 0.10, 0.55, 0.36, 0.10, 0.55, lh=0.05, rh=0.05, lt=0.1, rt=0.1)
+                | fingers("L", 0.22) | fingers("R", 0.28 + cnt * 0.12 * (0.5 + 0.5 * math.sin(TAU * 4 * p)), (0.35 + cnt * 0.2 * math.sin(TAU * 4 * p), 0.2)))
+
+    def heel_body(p, head=0.28, sway=0.0):
+        b = math.sin(TAU * p)
+        return {"Spine": (0.05 + sway * b, 0, 0), "Chest": (0.03 + 0.012 * b, 0, 0), "Head": (head + 0.012 * b, 0.02 * math.sin(TAU * p * 0.5), 0)}
+
+    sample("heel_dzikr", 4.0, lambda p: heel(lap(p, 1.0), heel_body(p, 0.30)), 16)
+    sample("heel_dua", 4.0, lambda p: heel(dua_arms(p), heel_body(p, 0.22)), 12)
+    make_clip("heel_dua_in", [(0.0, heel(lap(0.0), heel_body(0.0, 0.30))), (1.4, heel(dua_arms(0.0), heel_body(0.0, 0.22)))])
+    # reading the Qur'an on a low stand in front, a gentle forward sway of tilawah
+    sample("heel_read", 4.0, lambda p: heel(lap(p) | {"UpperArm_L": (0.55, 0.10, 0.1), "UpperArm_R": (0.55, -0.10, -0.1), "LowerArm_L": (0.85, 0, 0), "LowerArm_R": (0.85, 0, 0)},
+                                            heel_body(p, 0.50, 0.025)), 12)
+    # face lifted toward the window light
+    sample("heel_look_up", 4.0, lambda p: heel(lap(p), heel_body(p, -0.16)), 12)
+    make_clip("heel_rise_gaze", [(0.0, heel(lap(0.0), heel_body(0.0, 0.30))), (2.2, heel(lap(0.0), heel_body(0.0, -0.14))), (4.0, heel(lap(0.0), heel_body(0.25, -0.17)))])

@@ -9,7 +9,7 @@ import * as THREE from 'three';
 
 const SKINLIKE = /^(Skin|Lips)/;
 
-const softMaterial = (src: THREE.MeshStandardMaterial) => {
+const softMaterial = (src: THREE.MeshStandardMaterial, real = false) => {
   const name = src.name || '';
   const isSkin = SKINLIKE.test(name);
   const isEye = /^(Eye|Iris|Pupil|Cornea)/.test(name);
@@ -27,11 +27,12 @@ const softMaterial = (src: THREE.MeshStandardMaterial) => {
   });
   if (isSkin) {
     // a touch warmer and deeper (sawo matang) with a soft red sheen at grazing angles
-    m.color.multiply(new THREE.Color(0.93, 0.82, 0.74));
-    m.sheen = 0.35;
+    m.color.multiply(real ? new THREE.Color(0.98, 0.9, 0.84) : new THREE.Color(0.93, 0.82, 0.74));
+    m.sheen = real ? 0.12 : 0.35;
     m.sheenRoughness = 0.55;
-    m.sheenColor = new THREE.Color(1.0, 0.55, 0.42);
-    m.specularIntensity = 0.45;
+    m.sheenColor = real ? new THREE.Color(1.0, 0.78, 0.68) : new THREE.Color(1.0, 0.55, 0.42);
+    m.specularIntensity = real ? 0.5 : 0.45;
+    if (real) m.roughness = 0.58;
   } else if (isEye) {
     m.clearcoat = 1;
     m.clearcoatRoughness = 0.04;
@@ -47,13 +48,13 @@ const softMaterial = (src: THREE.MeshStandardMaterial) => {
     m.roughness = 0.35;
   } else {
     // fabric: velvet-like sheen that lifts the folds facing away from the light
-    m.sheen = 0.6;
+    m.sheen = real ? 0.25 : 0.6;
     m.sheenRoughness = 0.7;
     m.sheenColor = m.color.clone().lerp(new THREE.Color(1, 1, 1), 0.35);
     m.specularIntensity = 0.25;
   }
   // light scattering through skin: a warm, soft rim and a lifted terminator
-  const scatter = isSkin ? 1 : 0;
+  const scatter = isSkin ? (real ? 0.35 : 1) : 0;
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uScatter = {value: scatter};
     sh.fragmentShader = sh.fragmentShader
@@ -74,10 +75,10 @@ const softMaterial = (src: THREE.MeshStandardMaterial) => {
 };
 
 /** Convert a cloned GLTF character in place to the soft look. */
-export const softify = (root: THREE.Object3D) => {
+export const softify = (root: THREE.Object3D, real = false) => {
   const cache = new Map<THREE.Material, THREE.Material>();
   const conv = (mat: THREE.Material) => {
-    if (!cache.has(mat)) cache.set(mat, (mat as THREE.MeshStandardMaterial).isMeshStandardMaterial ? softMaterial(mat as THREE.MeshStandardMaterial) : mat);
+    if (!cache.has(mat)) cache.set(mat, (mat as THREE.MeshStandardMaterial).isMeshStandardMaterial ? softMaterial(mat as THREE.MeshStandardMaterial, real) : mat);
     return cache.get(mat)!;
   };
   const vcCache = new Map<THREE.Material, THREE.MeshPhysicalMaterial>();

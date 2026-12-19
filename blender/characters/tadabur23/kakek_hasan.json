@@ -1,0 +1,62 @@
+{
+ "name": "kakek_hasan",
+ "height": 1.64,
+ "head_scale": 1.0,
+ "build": 0.9,
+ "hair": true,
+ "hairline": 0.055,
+ "garments": {
+  "top": "kemeja",
+  "sleeve": "long",
+  "legs": "long",
+  "top_hem": 0.5,
+  "pants_top": 0.585,
+  "top_off": 0.0065
+ },
+ "colors": {
+  "skin": "#a8795c",
+  "top": "#e9e3d3",
+  "pants": "#3b4a3e",
+  "shoes": "#2a2420",
+  "strap": "#2a2420",
+  "hair": "#e4e0d8",
+  "beard": "#ebe7df",
+  "button": "#d6ccb4",
+  "iris": "#2a1a10",
+  "peci": "#1d1b1a"
+ },
+ "preview_clip": "heel_dua",
+ "mh": {
+  "gender": 1.0,
+  "age": 0.97,
+  "muscle": 0.3,
+  "weight": 0.35,
+  "height": 0.45,
+  "proportions": 0.5,
+  "african": 0.15,
+  "asian": 0.85,
+  "caucasian": 0.0
+ },
+ "toon": false,
+ "peci": true,
+ "beard": {
+  "len": 0.75,
+  "full": 0.75
+ },
+ "mustache": true,
+ "brow": {
+  "thick": 0.9,
+  "arch": 0.3
+ },
+ "eye_scale": 1.04,
+ "neck_shorten": 0.014,
+ "neck_back": 0.01,
+ "neck_thick": 0.86,
+ "arm_thick": 0.95,
+ "hand_scale": 1.0,
+ "preview_checks": [
+  "heel_dua",
+  "heel_read"
+ ],
+ "hair_locks": false
+}

@@ -275,7 +275,7 @@ type Props = {
   /** screen texture for this character's phone (overrides PROP_TEX.phone) */
   phoneTex?: THREE.Texture;
   /** 'toon' (cel + outline, default) or 'soft' (feature-animation PBR look) */
-  shading?: 'toon' | 'soft';
+  shading?: 'toon' | 'soft' | 'real';
   /** per-frame tweak after the pose is applied (extra bone rotations, etc.) */
   onPose?: (root: THREE.Object3D, frame: number) => void;
 };
@@ -296,7 +296,7 @@ export const Character: React.FC<Props> = ({asset, clips, path, face = [], holds
         if (m.morphTargetDictionary && Object.keys(m.morphTargetDictionary).length) faceMeshes.push(m);
       }
     });
-    if (shading === 'soft') softify(root);
+    if (shading === 'soft' || shading === 'real') softify(root, shading === 'real');
     else toonify(root);
     const hands: Record<'L' | 'R', THREE.Object3D | undefined> = {
       L: root.getObjectByName('Hand_L'),
