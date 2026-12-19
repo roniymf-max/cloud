@@ -5,9 +5,9 @@ import {useThree} from '@react-three/fiber';
 import * as THREE from 'three';
 import {Character, DrawOnMount, useCharacters, ClipKey, PathKey, FaceKey, HoldKey} from '../components/Character';
 import {useFonts} from '../components/fonts';
-import {YunusSet, YPlace, YTod, YState, shipPose} from '../components/yunus/YunusSets';
+import {YunusSet, YPlace, YTod, YState, shipPose, QUAY_CARGO, QUAY_BOLLARDS} from '../components/yunus/YunusSets';
 import {Robe, RobePose, LOOKS} from '../components/yunus/Robe';
-import {CITY} from '../components/yunus/City';
+import {CITY, cityObstacles, Obstacle} from '../components/yunus/City';
 import {SHIP} from '../components/yunus/Ship';
 import {HOME, homePhoneTex} from '../components/yunus/Home';
 import {canvasTex, prng} from '../components/yunus/kit';
@@ -311,65 +311,145 @@ const AYAH_HOLDS: HoldKey[] = [{from: at(194.3), to: at(200.7), item: 'phone', h
 
 // background figures
 type Crowd = {p: V3; rotY: number; look: number; pose: RobePose; walk?: [number, number]; phase: number};
-const crowdOf = (seed: number, n: number, fn: (r: () => number, i: number) => Omit<Crowd, 'phase' | 'look'> | null): Crowd[] => {
+type CrowdKind = 'market' | 'worship' | 'listen' | 'fear' | 'repent' | 'welcome' | 'quay';
+/** after 32.4 the listeners drift away (the call rejected) */
+const leaveAt = (c: Crowd) => 32.4 + Math.min(1, Math.max(0, (c.p[2] + 12) / 12)) * 3.6 + (c.phase % 1) * 0.8;
+const leaveK = (c: Crowd, s: number) => (s < 32.4 ? 0 : sm(leaveAt(c), leaveAt(c) + 1.6, s));
+/** where a background figure stands at time s, its facing and pose */
+const crowdAt = (kind: CrowdKind, c: Crowd, s: number, t0: number): {x: number; z: number; rot: number; pose: RobePose} => {
+  let x = c.p[0], z = c.p[2], rot = c.rotY;
+  let pose: RobePose = c.pose;
+  const dt = s - t0;
+  if (c.walk) {
+    x += c.walk[0] * dt;
+    z += c.walk[1] * dt;
+  }
+  if (kind === 'listen') {
+    const k = leaveK(c, s);
+    if (k > 0) {
+      rot = rot + PI;
+      pose = 'walk';
+      z -= k * 2 + Math.max(0, s - leaveAt(c) - 1.6) * 1.1;
+    }
+  }
+  return {x, z, rot, pose};
+};
+/** an actor's ground position (linear between keys: good enough to keep the crowd clear) */
+const keyXZ = (keys: PathKey[], fr: number): [number, number] => {
+  if (fr <= keys[0].at) return [keys[0].x, keys[0].z];
+  for (let i = 1; i < keys.length; i++)
+    if (fr <= keys[i].at) {
+      const a = keys[i - 1], b = keys[i];
+      const k = b.at > a.at ? (fr - a.at) / (b.at - a.at) : 1;
+      return [a.x + (b.x - a.x) * k, a.z + (b.z - a.z) * k];
+    }
+  const l = keys[keys.length - 1];
+  return [l.x, l.z];
+};
+const clearOf = (x: number, z: number, o: Obstacle) => {
+  if ('c' in o) return Math.hypot(x - o.c[0], z - o.c[1]) - o.r;
+  const [x0, z0, x1, z1] = o.box;
+  const dx = Math.max(x0 - x, 0, x - x1), dz = Math.max(z0 - z, 0, z - z1);
+  return dx === 0 && dz === 0 ? -Math.min(x - x0, x1 - x, z - z0, z1 - z) : Math.hypot(dx, dz);
+};
+const CITY_OBS = cityObstacles();
+const QUAY_OBS: Obstacle[] = [
+  ...QUAY_CARGO.map((q): Obstacle => ({c: [q.x, q.z], r: q.box ? 0.58 : 0.32})),
+  ...QUAY_BOLLARDS.map((x): Obstacle => ({c: [x, 0.6], r: 0.3})),
+  {box: [-200, -50, 200, 0.45]}, // the water below the quay edge
+  {box: [-200, 9.6, 200, 60]}, // the warehouses
+];
+const bulky = (p: RobePose) => p === 'kneel' || p === 'bow' || p === 'raise';
+/**
+ * A crowd with nobody inside anybody: each candidate is kept only if, over the whole time it is on
+ * screen, it stays clear of the figures already placed, of the actors, of the set and of the camera.
+ */
+const crowdOf = (kind: CrowdKind, seed: number, n: number, span: [number, number], fn: (r: () => number, i: number) => Omit<Crowd, 'phase' | 'look'> | null): Crowd[] => {
   const r = prng(seed);
   const out: Crowd[] = [];
-  for (let i = 0; i < n; i++) {
-    const c = fn(r, i);
-    if (c) out.push({...c, look: Math.floor(r() * LOOKS.length), phase: r() * 10});
+  const obs = kind === 'quay' ? QUAY_OBS : CITY_OBS;
+  const times: number[] = [];
+  for (let t = span[0]; t <= span[1] + 1e-6; t += 0.2) times.push(t);
+  const actors = ACTORS.filter((a) => !a.deck);
+  const cams = times.map((t) => camAt(t).p);
+  const ground = kind === 'quay' ? 1.2 : 0;
+  for (let i = 0; i < n * 12 && out.length < n; i++) {
+    const c0 = fn(r, i);
+    const look = Math.floor(r() * LOOKS.length), phase = r() * 10;
+    if (!c0) continue;
+    const c: Crowd = {...c0, look, phase};
+    let ok = true;
+    for (let ti = 0; ti < times.length && ok; ti++) {
+      const t = times[ti];
+      const q = crowdAt(kind, c, t, span[0]);
+      const big = bulky(q.pose);
+      for (const o of obs) if (clearOf(q.x, q.z, o) < (big ? 0.55 : 0.42)) ok = false;
+      for (const other of out) {
+        const w = crowdAt(kind, other, t, span[0]);
+        if (Math.hypot(q.x - w.x, q.z - w.z) < (big || bulky(w.pose) ? 1.05 : 0.8)) ok = false;
+      }
+      for (const a of actors) {
+        if (!a.on(t)) continue;
+        const [ax, az] = keyXZ(a.path, at(t));
+        if (Math.hypot(q.x - ax, q.z - az) < 1.05) ok = false;
+      }
+      const cp = cams[ti];
+      if (cp[1] - ground < 4 && Math.hypot(q.x - cp[0], q.z - cp[2]) < 1.3) ok = false;
+    }
+    if (ok) out.push(c);
   }
   return out;
 };
-const MARKET = crowdOf(11, 90, (r) => {
+const MARKET = crowdOf('market', 11, 80, [10.9, 14.2], (r) => {
   const x = (r() - 0.5) * 16, z = -8 + r() * 18;
   if (Math.abs(x) < 2.2 && z > 0.5) return null;
   const moving = r() < 0.55;
   const a = r() * PI * 2;
   return {p: [x, 0, z], rotY: a, pose: moving ? 'walk' : 'stand', walk: moving ? [Math.sin(a) * 1.1, Math.cos(a) * 1.1] : undefined};
 });
-const WORSHIP = crowdOf(12, 40, (r, i) => {
+const WORSHIP = crowdOf('worship', 12, 40, [14.2, 18.1], (r, i) => {
   const row = Math.floor(i / 8), col = i % 8;
+  if (row > 4) return null;
   const x = (col - 3.5) * 1.25 + (r() - 0.5) * 0.3, z = -4.0 + row * 1.35 + (r() - 0.5) * 0.3;
-  if (Math.abs(x + 1.1) < 0.6 && Math.abs(z + 4.6) < 0.6) return null;
-  if (Math.abs(x - 1.3) < 0.6 && Math.abs(z + 4.9) < 0.6) return null;
   return {p: [x, 0, z], rotY: PI, pose: r() < 0.8 ? 'bow' : 'stand'};
 });
-const LISTEN = crowdOf(13, 60, (r) => {
+const LISTEN = crowdOf('listen', 13, 55, [24.2, 38.6], (r) => {
   const x = (r() - 0.5) * 16, z = -12 + r() * 12;
   if (z > 0 && Math.abs(x) < 3.5) return null;
   return {p: [x, 0, z], rotY: Math.atan2(-x, 8 - z) + (r() - 0.5) * 0.3, pose: 'stand'};
 });
-const FEAR = crowdOf(14, 70, (r) => {
+const FEAR = crowdOf('fear', 14, 62, [54.5, 57.4], (r) => {
   const x = (r() - 0.5) * 22, z = -9 + r() * 16;
   if (Math.abs(x) < 3 && z > -3) return null;
   return {p: [x, 0, z], rotY: r() * PI * 2, pose: r() < 0.6 ? 'look_up' : 'stand'};
 });
-const REPENT = crowdOf(15, 220, (r) => {
+const REPENT = crowdOf('repent', 15, 190, [57.4, 72.1], (r) => {
   const x = (r() - 0.5) * 46, z = 44 + r() * 17;
   if (Math.abs(x) < 3.8 && z > 53) return null;
   const k = r();
   return {p: [x, 0, z], rotY: PI + (r() - 0.5) * 0.3, pose: k < 0.45 ? 'raise' : k < 0.8 ? 'kneel' : 'bow'};
 });
-const WELCOME = crowdOf(16, 90, (r) => {
+const WELCOME = crowdOf('welcome', 16, 80, [162.7, 176], (r) => {
   const x = (r() - 0.5) * 20, z = 36.5 + r() * 11;
   if (Math.abs(x) < 3.4 && z > 42) return null;
   const k = r();
   return {p: [x, 0, z], rotY: (r() - 0.5) * 0.4, pose: k < 0.35 ? 'raise' : 'stand'};
 });
-const QUAY = crowdOf(17, 14, (r) => ({p: [-20 + r() * 34, 1.2, 3 + r() * 5], rotY: r() * PI * 2, pose: r() < 0.5 ? 'walk' : 'stand', walk: [r() < 0.5 ? 1 : -1, 0]}));
+const QUAY = crowdOf('quay', 17, 14, [72.1, 77], (r) => ({p: [-20 + r() * 34, 1.2, 3 + r() * 5], rotY: 0, pose: r() < 0.5 ? 'walk' : 'stand', walk: [r() < 0.5 ? 1 : -1, 0]}));
+// walkers face where they go
+for (const c of [...MARKET, ...QUAY]) if (c.walk) c.rotY = Math.atan2(c.walk[0], c.walk[1]);
+for (const c of QUAY) if (!c.walk) c.rotY = (c.phase * 1.7) % (PI * 2);
 
-const crowdFor = (s: number): {list: Crowd[]; at: number} | null => {
-  if (s >= 10.9 && s < 14.2) return {list: MARKET, at: 10.9};
-  if (s >= 14.2 && s < 18.1) return {list: WORSHIP, at: 14.2};
-  if (s >= 24.2 && s < 38.6) return {list: LISTEN, at: 24.2};
-  if (s >= 54.5 && s < 57.4) return {list: FEAR, at: 54.5};
-  if (s >= 57.4 && s < 72.1) return {list: REPENT, at: 57.4};
-  if (s >= 162.7 && s < 176) return {list: WELCOME, at: 162.7};
-  if (s >= 72.1 && s < 77) return {list: QUAY, at: 72.1};
+const crowdFor = (s: number): {list: Crowd[]; at: number; kind: CrowdKind} | null => {
+  if (s >= 10.9 && s < 14.2) return {list: MARKET, at: 10.9, kind: 'market'};
+  if (s >= 14.2 && s < 18.1) return {list: WORSHIP, at: 14.2, kind: 'worship'};
+  if (s >= 24.2 && s < 38.6) return {list: LISTEN, at: 24.2, kind: 'listen'};
+  if (s >= 54.5 && s < 57.4) return {list: FEAR, at: 54.5, kind: 'fear'};
+  if (s >= 57.4 && s < 72.1) return {list: REPENT, at: 57.4, kind: 'repent'};
+  if (s >= 162.7 && s < 176) return {list: WELCOME, at: 162.7, kind: 'welcome'};
+  if (s >= 72.1 && s < 77) return {list: QUAY, at: 72.1, kind: 'quay'};
   return null;
 };
-/** after 32.4 the listeners drift away (the call rejected) */
-const leaveK = (c: Crowd, s: number) => (s < 32.4 ? 0 : sm(32.4 + (c.phase % 5), 34 + (c.phase % 5), s));
 
 // ---------------------------------------------------------------- footprints
 const PRINTS: V3[] = Array.from({length: 40}, (_, i) => [0.4 + Math.sin(i * 0.35) * 0.3 + (i % 2 ? 0.13 : -0.13), 0.02, 36.4 + i * 0.68]);
@@ -652,21 +732,7 @@ const World: React.FC<{s: number; fontsReady: boolean}> = ({s, fontsReady}) => {
       {place === 'city' && prints > 0 && <Prints n={prints} />}
       {crowd &&
         crowd.list.map((c, i) => {
-          let x = c.p[0], z = c.p[2], rot = c.rotY;
-          let pose: RobePose = c.pose;
-          const dt = s - crowd.at;
-          if (c.walk) {
-            x += c.walk[0] * dt;
-            z += c.walk[1] * dt;
-          }
-          if (crowd.list === LISTEN) {
-            const k = leaveK(c, s);
-            if (k > 0) {
-              rot = rot + PI;
-              pose = 'walk';
-              z -= k * 3 + Math.max(0, s - 34 - (c.phase % 5)) * 0.9;
-            }
-          }
+          const {x, z, rot, pose} = crowdAt(crowd.kind, c, s, crowd.at);
           return <Robe key={i} p={[x, c.p[1], z]} rotY={rot} look={LOOKS[c.look]} pose={pose} t={s} phase={c.phase} />;
         })}
       {fontsReady && chars && (

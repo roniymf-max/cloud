@@ -19,6 +19,7 @@ for (const sec of list.split(',').map(Number)) {
   await renderStill({
     composition, serveUrl, frame, inputProps, output: path.join(outdir, `s${sec.toFixed(2)}.png`), puppeteerInstance: browser,
     chromiumOptions: {gl: 'swangle'}, browserExecutable: '/opt/pw-browsers/chromium_headless_shell', timeoutInMilliseconds: 600000,
+    onBrowserLog: process.env.BLOG ? (l) => console.log('B', l.text) : undefined,
   });
   console.log(sec, ((Date.now() - t0) / 1000).toFixed(1) + 's');
 }

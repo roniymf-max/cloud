@@ -354,8 +354,11 @@ const Walls: React.FC<{M: CityMats; t: number; torches: number}> = ({M, t, torch
 };
 
 /** the house blocks between the walls (kept off the main street, the square and the temple terrace) */
-const useLots = () =>
-  useMemo(() => {
+/** house lots around the square (pure: also used to keep crowds clear of the walls) */
+export const cityLots = (() => {
+  let memo: {p: V3; w: number; d: number; h: number; face: number; seed: number}[] | null = null;
+  return () => {
+    if (memo) return memo;
     const r = prng(1234);
     const lots: {p: V3; w: number; d: number; h: number; face: number; seed: number}[] = [];
     for (let gx = -30; gx <= 30; gx += 6.4)
@@ -368,18 +371,19 @@ const useLots = () =>
         const face = Math.abs(gx) < 12 ? (gx < 0 ? PI / 2 : -PI / 2) : 0;
         lots.push({p: [gx + (r() - 0.5) * 0.6, 0, gz + (r() - 0.5) * 0.6], w, d, h, face, seed: Math.floor(r() * 1e6)});
       }
-    return lots;
-  }, []);
+    return (memo = lots);
+  };
+})();
+const useLots = () => cityLots();
 
-export const City: React.FC<{M: CityMats; t: number; lit: number; torches: number; stalls?: boolean; idol?: boolean}> = ({M, t, lit, torches, stalls = true, idol = true}) => {
-  const lots = useLots();
-  M.window.emissiveIntensity = lit * 1.6;
-  const palms = useMemo(() => {
+/** palms: river bank, groves outside the walls, a few in the yards */
+export const cityPalms = (() => {
+  let memo: {p: V3; h: number; lean: number; seed: number}[] | null = null;
+  return () => {
+    if (memo) return memo;
     const r = prng(77);
     const out: {p: V3; h: number; lean: number; seed: number}[] = [];
-    // along the river bank
     for (let i = 0; i < 46; i++) out.push({p: [-160 + i * 7 + r() * 4, 0, CITY.river0 + 2 + r() * 6], h: 7 + r() * 5, lean: (r() - 0.5) * 0.5, seed: i});
-    // groves outside the walls
     for (let i = 0; i < 70; i++) {
       const a = r() * PI * 2, d = 44 + r() * 70;
       const x = Math.cos(a) * d, z = Math.sin(a) * d * 0.8 + 6;
@@ -388,10 +392,48 @@ export const City: React.FC<{M: CityMats; t: number; lit: number; torches: numbe
       if (z < CITY.river0 + 1 && z > CITY.river1) continue;
       out.push({p: [x, 0, z], h: 6 + r() * 6, lean: (r() - 0.5) * 0.4, seed: 100 + i});
     }
-    // a few inside, in yards and by the square
     for (const [x, z] of [[-11, 6], [11, 7], [-13, -8], [13, -9], [5, 22], [-5, 26]]) out.push({p: [x, 0, z], h: 7 + r() * 3, lean: (r() - 0.5) * 0.3, seed: 300 + x});
-    return out;
-  }, []);
+    return (memo = out);
+  };
+})();
+
+export const CITY_STALLS: [number, number, number][] = [
+  [-10.5, 3, PI / 2], [-10.5, -2, PI / 2], [10.5, 3, -PI / 2], [10.5, -2.5, -PI / 2], [-6.5, 12, PI / 2], [6.5, 15, -PI / 2], [-6.5, 20, PI / 2],
+];
+export const CITY_WELL = {x: -4, z: 4.5, r: 0.95};
+
+/** solid things on the ground of the city, as circles and boxes in plan (x, z) */
+export type Obstacle = {c: [number, number]; r: number} | {box: [number, number, number, number]};
+export const cityObstacles = (opts: {stalls?: boolean; idol?: boolean} = {}): Obstacle[] => {
+  const o: Obstacle[] = [{c: [CITY_WELL.x, CITY_WELL.z], r: CITY_WELL.r}];
+  // the temple mound and its front stair
+  o.push({box: [-13, CITY.templeZ - 10, 13, CITY.templeZ + 10]});
+  o.push({box: [-2.1, CITY.templeZ + 5.4, 2.1, CITY.templeZ + 16.2]});
+  // the south wall either side of the gate
+  const gx = CITY.gateHalf + 3.2;
+  o.push({box: [-CITY.wall, CITY.wall - 1.2, -gx, CITY.wall + 1.2]}, {box: [gx, CITY.wall - 1.2, CITY.wall, CITY.wall + 1.2]});
+  if (opts.idol ?? true) {
+    o.push({box: [-1.6, CITY.idolZ - 1.6, 1.6, CITY.idolZ + 1.6]});
+    for (const x of [-2.4, 2.4]) o.push({c: [x, CITY.idolZ + 2.4], r: 0.55});
+  }
+  if (opts.stalls ?? true)
+    for (const [x, z, r] of CITY_STALLS) {
+      const hx = Math.abs(Math.cos(r)) * 1.3 + Math.abs(Math.sin(r)) * 0.9, hz = Math.abs(Math.sin(r)) * 1.3 + Math.abs(Math.cos(r)) * 0.9;
+      o.push({box: [x - hx, z - hz, x + hx, z + hz]});
+    }
+  for (const l of cityLots()) {
+    const sw = Math.abs(Math.sin(l.face)) > 0.5;
+    const hx = (sw ? l.d : l.w) / 2, hz = (sw ? l.w : l.d) / 2;
+    o.push({box: [l.p[0] - hx, l.p[2] - hz, l.p[0] + hx, l.p[2] + hz]});
+  }
+  for (const q of cityPalms()) o.push({c: [q.p[0], q.p[2]], r: 0.45});
+  return o;
+};
+
+export const City: React.FC<{M: CityMats; t: number; lit: number; torches: number; stalls?: boolean; idol?: boolean}> = ({M, t, lit, torches, stalls = true, idol = true}) => {
+  const lots = useLots();
+  M.window.emissiveIntensity = lit * 1.6;
+  const palms = cityPalms();
   return (
     <group>
       {/* ground: desert, the street, the square */}
@@ -432,12 +474,10 @@ export const City: React.FC<{M: CityMats; t: number; lit: number; torches: numbe
         <House key={i} {...l} M={M} lit={lit} />
       ))}
       {stalls &&
-        [
-          [-10.5, 3, PI / 2], [-10.5, -2, PI / 2], [10.5, 3, -PI / 2], [10.5, -2.5, -PI / 2], [-6.5, 12, PI / 2], [6.5, 15, -PI / 2], [-6.5, 20, PI / 2],
-        ].map(([x, z, r], i) => <Stall key={'st' + i} p={[x, 0, z]} rot={r} seed={i * 7 + 1} M={M} />)}
+        CITY_STALLS.map(([x, z, r], i) => <Stall key={'st' + i} p={[x, 0, z]} rot={r} seed={i * 7 + 1} M={M} />)}
       {/* a well in the square */}
-      <Cyl p={[-4, 0.45, 4.5]} r0={0.9} r1={0.95} h={0.9} m={M.temple} seg={18} />
-      <Cyl p={[-4, 0.92, 4.5]} r0={0.75} r1={0.75} h={0.04} m={M.dark} seg={18} cast={false} />
+      <Cyl p={[CITY_WELL.x, 0.45, CITY_WELL.z]} r0={0.9} r1={0.95} h={0.9} m={M.temple} seg={18} />
+      <Cyl p={[CITY_WELL.x, 0.92, CITY_WELL.z]} r0={0.75} r1={0.75} h={0.04} m={M.dark} seg={18} cast={false} />
       {palms.map((q, i) => (
         <Palm key={'pm' + i} p={q.p} h={q.h} m={i % 3 ? M.leaf : M.leafDark} trunk={M.trunk} t={t} lean={q.lean} seed={q.seed} />
       ))}

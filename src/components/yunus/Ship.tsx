@@ -173,7 +173,8 @@ export const Ship: React.FC<{t: number; wind: number; lantern: number; sail?: nu
           {(
             [
               [-1.1, 3.4, 0.2], [-0.25, 3.5, -0.1], [-1.0, 4.4, 0.15], [0.9, 3.3, 0.3], [0.85, 4.3, -0.2],
-              [-1.2, -1.6, 0.1], [1.1, -1.9, -0.2], [-1.0, -2.8, 0.25],
+              // aft cargo stands clear of the crew's places (x -1.5..1.5, z -1.2..-3.9) and stays inside the rails
+              [-1.5, 0.95, 0.1], [1.5, 1.65, -0.2], [-1.35, -3.75, 0.25],
             ] as V3[]
           ).map(([x, z, r], i) => (
             <Box key={'c' + i} p={[x, 0.36, z]} s={[0.8, 0.72, 0.8]} m={M.crate} r={[0, r, 0]} />
@@ -181,7 +182,7 @@ export const Ship: React.FC<{t: number; wind: number; lantern: number; sail?: nu
           <Box p={[-1.05, 1.06, 3.9]} s={[0.7, 0.66, 0.7]} m={M.crate} r={[0, 0.5, 0]} />
           {(
             [
-              [0.2, -2.6], [0.55, -3.0], [0.9, -2.5], [0.3, -3.4], [-0.1, -2.2],
+              [1.75, -2.65], [1.65, -3.3], [1.15, -3.85], [-1.72, -2.65], [0.65, -4.0],
             ] as [number, number][]
           ).map(([x, z], i) => (
             <group key={'j' + i} position={[x, 0, z]}>

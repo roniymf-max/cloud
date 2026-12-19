@@ -197,6 +197,19 @@ export const flashAt = (s: number, strikes: [number, number, number, number][]) 
 };
 
 // ---------------------------------------------------------------- the harbor
+/** cargo waiting on the quay (pure, so the scene can keep people clear of it) */
+export const QUAY_CARGO: {x: number; z: number; box: boolean; rot: number}[] = (() => {
+  const out: {x: number; z: number; box: boolean; rot: number}[] = [];
+  for (let i = 0; i < 18; i++) {
+    const r = prng(300 + i);
+    const x = -14 + r() * 26, z = 2 + r() * 5;
+    if (Math.abs(x + 6) < 2.2 && z < 4) continue;
+    const box = r() < 0.6;
+    out.push({x, z, box, rot: box ? r() * 1.5 : 0});
+  }
+  return out;
+})();
+export const QUAY_BOLLARDS = [-10, 6, 14];
 const Harbor: React.FC<{t: number; M: ReturnType<typeof useCityMats>}> = ({t, M}) => {
   const mats = useMemo(
     () => ({
@@ -217,18 +230,15 @@ const Harbor: React.FC<{t: number; M: ReturnType<typeof useCityMats>}> = ({t, M}
       <Box p={[-6, 1.0, -1.6]} s={[3, 0.14, 3.4]} m={mats.plank} />
       {[-7.3, -4.7].flatMap((x) => [-3.1, -0.3].map((z) => <Cyl key={x + ':' + z} p={[x, -0.4, z]} r0={0.12} r1={0.14} h={3} m={mats.post} seg={7} />))}
       {/* bollards with ropes to the ship */}
-      {[-10, 6, 14].map((x, i) => (
+      {QUAY_BOLLARDS.map((x, i) => (
         <group key={'bo' + i}>
           <Cyl p={[x, 1.5, 0.6]} r0={0.2} r1={0.24} h={0.6} m={mats.post} seg={10} />
         </group>
       ))}
       {/* cargo waiting on the quay */}
-      {Array.from({length: 18}).map((_, i) => {
-        const r = prng(300 + i);
-        const x = -14 + r() * 26, z = 2 + r() * 5;
-        if (Math.abs(x + 6) < 2.2 && z < 4) return null;
-        return r() < 0.6 ? (
-          <Box key={i} p={[x, 1.2 + 0.36, z]} s={[0.8, 0.72, 0.8]} m={M.beam} r={[0, r() * 1.5, 0]} />
+      {QUAY_CARGO.map(({x, z, box, rot}, i) => {
+        return box ? (
+          <Box key={i} p={[x, 1.2 + 0.36, z]} s={[0.8, 0.72, 0.8]} m={M.beam} r={[0, rot, 0]} />
         ) : (
           <group key={i} position={[x, 1.2, z]}>
             <mesh material={M.pot} position={[0, 0.38, 0]} scale={[1, 1.35, 1]} castShadow>

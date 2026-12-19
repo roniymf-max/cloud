@@ -280,7 +280,8 @@ def build_clips(rig, H, hip_z, knee_z, stride=1.0):
 
     # run (0.6 s loop) and walking while carrying a box
     sample("run", 0.6, walk_fn(0.78, 0.75, 0.22, 0.028), 16)
-    BOX_ARMS = arms(0.62, -0.18, 1.25, 0.62, -0.18, 1.25, lh=0.1, rh=0.1, lt=0.3, rt=0.3)
+    # a crate held by its sides at belly height: palms flat on the side faces, fingers curled under the bottom edge
+    BOX_ARMS = arms(0.44, 0.07, 1.22, 0.44, 0.07, 1.22, lh=-0.05, rh=-0.05, lt=-0.1, rt=-0.1) | fingers("L", 0.45, (0.3, 0.1)) | fingers("R", 0.45, (0.3, 0.1))
     _wf = walk_fn(0.36, 0.0, 0.06, 0.010)
 
     def walk_box(p):

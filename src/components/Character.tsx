@@ -1,6 +1,6 @@
 import React, {useEffect, useLayoutEffect, useMemo, useState} from 'react';
 import {useThree} from '@react-three/fiber';
-import {cancelRender, continueRender, delayRender, staticFile, useCurrentFrame} from 'remotion';
+import {cancelRender, continueRender, delayRender, getInputProps, staticFile, useCurrentFrame} from 'remotion';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {clone as cloneSkinned} from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -75,6 +75,18 @@ const lerpKeys = <T extends {at: number}>(keys: T[], frame: number, fields: (key
     out[f as string] = frame <= a.at && i === 0 ? va : va + (vb - va) * t;
   }
   return out;
+};
+
+/** how the hand closes around each prop: finger curl (0 relaxed .. 1 fist), thumb (flex, across), both hands */
+type Grip = {curl: number; thumb: [number, number]; both?: boolean};
+const GRIP: Record<PropItem, Grip> = {
+  money50: {curl: 0.62, thumb: [0.8, 0.45]}, money20: {curl: 0.62, thumb: [0.8, 0.45]}, change: {curl: 0.7, thumb: [0.8, 0.5]}, note: {curl: 0.6, thumb: [0.8, 0.45]},
+  bag: {curl: 0.95, thumb: [0.9, 0.35]}, plastic: {curl: 0.95, thumb: [0.9, 0.35]},
+  phone: {curl: 0.55, thumb: [0.45, 0.35], both: true}, box: {curl: 0.5, thumb: [0.35, 0.15], both: true},
+  pen: {curl: 0.8, thumb: [0.75, 0.55]}, qalam: {curl: 0.82, thumb: [0.75, 0.55]},
+  book: {curl: 0.45, thumb: [0.55, 0.2], both: true}, cbook: {curl: 0.62, thumb: [0.6, 0.3]}, sheet: {curl: 0.42, thumb: [0.6, 0.2], both: true},
+  bowl: {curl: 0.32, thumb: [0.25, 0.1]}, folder: {curl: 0.68, thumb: [0.65, 0.3]}, folder_open: {curl: 0.42, thumb: [0.55, 0.2], both: true},
+  glass: {curl: 0.72, thumb: [0.55, 0.6]},
 };
 
 const MONEY_COLORS: Record<string, string> = {money50: '#3d6fb5', money20: '#4f9a6a', change: '#4f9a6a'};
@@ -231,10 +243,12 @@ const makeProp = (item: PropItem): THREE.Object3D => {
     tea.position.set(0, -0.07, 0.04);
     g.add(gl, tea);
   } else if (item === 'qalam') {
-    const pen = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0045, 0.17, 8), new THREE.MeshStandardMaterial({color: '#9a7243', roughness: 0.7}));
-    pen.position.set(0, -0.07, 0.03);
-    pen.rotation.x = 0.7;
+    // a reed stick (a lot / a reed pen) lying across the palm; placed at runtime, along its local y
+    const pen = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.0065, 0.2, 8), new THREE.MeshStandardMaterial({color: '#a07a4a', roughness: 0.7}));
     g.add(pen);
+    const mark = new THREE.Mesh(new THREE.CylinderGeometry(0.0068, 0.0068, 0.035, 8), new THREE.MeshStandardMaterial({color: '#4a1e14', roughness: 0.6}));
+    mark.position.set(0, 0.085, 0);
+    g.add(mark);
   } else if (item === 'pen') {
     const pen = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.14, 8), new THREE.MeshStandardMaterial({color: '#1f3f8a', roughness: 0.4}));
     pen.position.set(0, -0.08, 0.02);
@@ -297,7 +311,15 @@ export const Character: React.FC<Props> = ({asset, clips, path, face = [], holds
       propObjs.set(key, p);
     }
     const life = (['Spine', 'Chest', 'Neck', 'Head', 'UpperArm_L', 'UpperArm_R'] as const).map((n) => root.getObjectByName(n));
-    return {root, mixer: new THREE.AnimationMixer(root), faceMeshes, propObjs, hands, head: root.getObjectByName('Head'), life};
+    // finger bones with their rest rotation, for the grip
+    const fingers: Record<'L' | 'R', {o: THREE.Object3D; rest: THREE.Quaternion; f: string; j: number}[]> = {L: [], R: []};
+    for (const side of ['L', 'R'] as const)
+      for (const fn of 'IMRPT')
+        for (let j = 1; j <= 3; j++) {
+          const o = root.getObjectByName(`Hand${fn}${j}_${side}`);
+          if (o) fingers[side].push({o, rest: o.quaternion.clone(), f: fn, j});
+        }
+    return {root, mixer: new THREE.AnimationMixer(root), faceMeshes, propObjs, hands, head: root.getObjectByName('Head'), chest: root.getObjectByName('Chest'), life, fingers};
     // holds are static per scene
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [asset]);
@@ -359,6 +381,41 @@ export const Character: React.FC<Props> = ({asset, clips, path, face = [], holds
     add(uaR, 0.0, 0.0, -0.01 * breath);
   }
 
+  // ---- grip: the fingers close around what the hand holds (never less than the clip already curls them) ----
+  for (const side of (getInputProps() as {nogrip?: boolean}).nogrip ? [] : (['L', 'R'] as const)) {
+    let target: Grip | null = null;
+    let w = 0;
+    for (const h of holds) {
+      const g = GRIP[h.item];
+      const mine = (h.hand ?? 'R') === side || g.both;
+      if (!mine) continue;
+      const k = Math.min(smooth(Math.min(1, Math.max(0, (frame - h.from + 5) / 8))), smooth(Math.min(1, Math.max(0, (h.to + 5 - frame) / 8))));
+      if (k > w) {
+        w = k;
+        target = g;
+      }
+    }
+    if (!target || w <= 0) continue;
+    const sg = side === 'L' ? -1 : 1;
+    const AMT = [0.85, 1.05, 0.75];
+    for (const b of inst.fingers[side]) {
+      const d = b.rest.clone().invert().multiply(b.o.quaternion);
+      const e = new THREE.Euler().setFromQuaternion(d, 'XYZ');
+      let want: number;
+      const ex = e.x;
+      if (b.f === 'T') {
+        if (b.j === 1) continue;
+        want = target.thumb[0] * [0.5, 0.7, 0.6][b.j - 1];
+      } else want = target.curl * AMT[b.j - 1] * (b.f === 'P' ? 1.08 : b.f === 'I' ? 0.92 : 1);
+      // a little life: fingers settle and press, not frozen
+      want *= 1 + 0.04 * Math.sin(frame / 11 + b.j + (b.f.charCodeAt(0) % 7));
+      const cur = sg * e.z;
+      const z = sg * (cur + (Math.max(cur, want) - cur) * w);
+      d.setFromEuler(new THREE.Euler(ex, e.y, z, 'XYZ'));
+      b.o.quaternion.copy(b.rest).multiply(d);
+    }
+  }
+
   // ---- position along path ----
   const pos = lerpKeys(path, frame, ['x', 'z', 'rotY', 'y'], {x: 0, z: 0, rotY: 0, y: 0});
 
@@ -400,6 +457,81 @@ export const Character: React.FC<Props> = ({asset, clips, path, face = [], holds
       const k = inst.root.getObjectByName(`HandM1_${side}`);
       const palm = k ? w.lerp(new THREE.Vector3().setFromMatrixPosition(k.matrixWorld), 0.6) : w;
       const m = new THREE.Matrix4().makeRotationY(pos.rotY).setPosition(palm.add(new THREE.Vector3(0, 0.075, 0)));
+      const local = new THREE.Matrix4().copy(obj.parent!.matrixWorld).invert().multiply(m);
+      local.decompose(obj.position, obj.quaternion, obj.scale);
+    }
+    if (item === 'folder' && obj.visible && inst.hands[hand as 'L' | 'R']) {
+      // held by its edge in the curled fingers; the folder hangs on from the fist (not through the wrist)
+      inst.root.updateMatrixWorld(true);
+      const side = hand as 'L' | 'R';
+      const wp = (n: string) => {
+        const o = inst.root.getObjectByName(`${n}_${side}`);
+        return o ? new THREE.Vector3().setFromMatrixPosition(o.matrixWorld) : null;
+      };
+      const m1 = wp('HandM1'), m2 = wp('HandM2'), i1 = wp('HandI1'), p1 = wp('HandP1'), w0 = wp('Hand');
+      if (m1 && m2 && i1 && p1 && w0) {
+        const Fd = m1.clone().sub(w0).normalize();
+        const A = i1.clone().sub(p1).normalize();
+        const N = new THREE.Vector3().crossVectors(A, Fd).normalize();
+        const X = A.clone();
+        const Z = Fd.clone().sub(X.clone().multiplyScalar(Fd.dot(X))).normalize();
+        const Y = new THREE.Vector3().crossVectors(Z, X).normalize();
+        const c = m1.clone().lerp(m2, 0.5).addScaledVector(Z, 0.165 - 0.04).addScaledVector(A, 0.02);
+        // keep the card on the palm side of the knuckles (the curled fingers close over its edge)
+        const curl = m2.clone().sub(m1).normalize();
+        c.addScaledVector(N, Math.sign(curl.dot(N) || 1) * 0.008);
+        const mm = new THREE.Matrix4().makeBasis(X, Y, Z).setPosition(c);
+        const local = new THREE.Matrix4().copy(obj.parent!.matrixWorld).invert().multiply(mm);
+        local.decompose(obj.position, obj.quaternion, obj.scale);
+      }
+    }
+    if (item === 'qalam' && obj.visible && inst.hands[hand as 'L' | 'R']) {
+      // across the palm, under the curled fingers, sticking out on both sides of the fist
+      inst.root.updateMatrixWorld(true);
+      const side = hand as 'L' | 'R';
+      const wp = (n: string) => {
+        const o = inst.root.getObjectByName(`${n}_${side}`);
+        return o ? new THREE.Vector3().setFromMatrixPosition(o.matrixWorld) : null;
+      };
+      const m1 = wp('HandM1'), m2 = wp('HandM2'), i1 = wp('HandI1'), p1 = wp('HandP1'), w0 = wp('Hand');
+      if (m1 && m2 && i1 && p1 && w0) {
+        const c = m1.clone().lerp(m2, 0.45);
+        // a little toward the palm (the side the fingers curl to)
+        const curlDir = m2.clone().sub(m1).normalize().sub(m1.clone().sub(w0).normalize()).normalize();
+        if (Number.isFinite(curlDir.x)) c.addScaledVector(curlDir, 0.012);
+        const Y = i1.clone().sub(p1).normalize();
+        const Xa = m1.clone().sub(w0).normalize();
+        const Z = new THREE.Vector3().crossVectors(Xa, Y).normalize();
+        const X = new THREE.Vector3().crossVectors(Y, Z).normalize();
+        c.addScaledVector(Y, 0.035);
+        const mm = new THREE.Matrix4().makeBasis(X, Y, Z).setPosition(c);
+        const local = new THREE.Matrix4().copy(obj.parent!.matrixWorld).invert().multiply(mm);
+        local.decompose(obj.position, obj.quaternion, obj.scale);
+      }
+    }
+    if (item === 'box' && obj.visible && inst.hands.L && inst.hands.R) {
+      // held by its sides between the palms: the crate fits the hands exactly, so it neither floats nor cuts through them
+      inst.root.updateMatrixWorld(true);
+      const palmAt = (side: 'L' | 'R') => {
+        const w = new THREE.Vector3().setFromMatrixPosition(inst.hands[side]!.matrixWorld);
+        const k = inst.root.getObjectByName(`HandM1_${side}`);
+        return k ? w.lerp(new THREE.Vector3().setFromMatrixPosition(k.matrixWorld), 0.55) : w;
+      };
+      const hl = palmAt('L'), hr = palmAt('R');
+      const c = hl.clone().add(hr).multiplyScalar(0.5);
+      const across = hr.clone().sub(hl);
+      across.y = 0;
+      const width = Math.max(0.26, Math.min(0.52, across.length() - 0.045));
+      const yaw = Math.atan2(-across.z, across.x) + (across.x < 0 ? Math.PI : 0);
+      const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Number.isFinite(yaw) ? yaw : pos.rotY, 0, 'YXZ'));
+      // the crate's mesh is its first child: centre it between the palms, a touch above them (fingers under the edge)
+      const child = obj.children[0] as THREE.Mesh | undefined;
+      if (child) {
+        child.position.set(0, 0, 0);
+        child.scale.set(width / 0.4, 1, 1);
+      }
+      c.y += 0.04;
+      const m = new THREE.Matrix4().compose(c, q, new THREE.Vector3(1, 1, 1));
       const local = new THREE.Matrix4().copy(obj.parent!.matrixWorld).invert().multiply(m);
       local.decompose(obj.position, obj.quaternion, obj.scale);
     }
