@@ -6,5 +6,5 @@ Config.setOverwriteOutput(true);
 Config.setChromiumOpenGlRenderer('swangle');
 // On the sandbox use the container's pre-installed headless shell; on GitHub runners (CI) let Remotion download its browser.
 import {existsSync} from 'node:fs';
-const LOCAL_SHELL = '/opt/pw-browsers/chromium_headless_shell';
-Config.setBrowserExecutable(existsSync(LOCAL_SHELL) ? LOCAL_SHELL : null);
+const LOCAL_SHELL = ['/opt/pw-browsers/chromium_headless_shell', '/usr/bin/google-chrome'].find((p) => existsSync(p)) ?? null;
+Config.setBrowserExecutable(LOCAL_SHELL);

@@ -1,0 +1,69 @@
+{
+ "height": 1.78,
+ "build": 1.0,
+ "hair": true,
+ "toon": true,
+ "eye_scale": 1.24,
+ "neck_shorten": 0.012,
+ "neck_back": 0.008,
+ "neck_thick": 0.9,
+ "arm_thick": 0.92,
+ "name": "tokoh_v6",
+ "head_scale": 1.08,
+ "hairline": 0.056,
+ "hair_style": {
+  "type": "twoblock",
+  "volume": 0.95,
+  "strands": 2,
+  "hairline": 0.05
+ },
+ "closed_shoes": true,
+ "garments": {
+  "top": "kaos",
+  "blazer": true,
+  "blazer_hem": 0.475,
+  "sleeve": "short",
+  "legs": "long",
+  "top_hem": 0.515,
+  "pants_top": 0.585,
+  "top_off": 0.0055
+ },
+ "colors": {
+  "skin": "#c8966e",
+  "top": "#9b9c9e",
+  "rib": "#7e7f82",
+  "blazer": "#2b3550",
+  "pants": "#33363c",
+  "shoes": "#f2f1ec",
+  "sole": "#f5f4f0",
+  "strap": "#e8e7e2",
+  "hair": "#2a2326",
+  "iris": "#3b2314"
+ },
+ "mh": {
+  "gender": 1.0,
+  "age": 0.35,
+  "muscle": 0.52,
+  "weight": 0.44,
+  "height": 0.62,
+  "proportions": 0.62,
+  "african": 0.1,
+  "asian": 0.9,
+  "caucasian": 0.0
+ },
+ "preview_clip": "idle",
+ "preview_checks": [
+  "idle",
+  "walk",
+  "pray"
+ ],
+ "hand_scale": 1.0,
+ "shoulder_out": 0.0,
+ "shoulder_rad": 1.25,
+ "nose": 0.85,
+ "jaw": 0.9,
+ "brow": {
+  "thick": 1.2,
+  "arch": 0.3
+ }
+}

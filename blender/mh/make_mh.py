@@ -833,6 +833,119 @@ if HAS_HAIR:
         pl.use_smooth = True
     bind(hair, WT[ho])
     HEAD_EXTRAS.append(hair)
+
+    # Layered 3D two-block hair locks (sleek, close-fitting swept top over tapered sides)
+    if SPEC.get("hair_style", {}).get("type") == "twoblock":
+        bm_tb = bmesh.new()
+        hcx, hcy, hcz = 0.0, float(HCY + 0.004 * S), float(EYE_Z + 0.022 * S)
+        hrx = float(HRX) * 1.01
+        hry = float(RY) * 1.02
+        hrz = float(HEAD_TOP - hcz) * 1.01
+
+        def add_lock(pts, widths, thicks):
+            rings = []
+            n_p = len(pts)
+            for idx_p in range(n_p):
+                p = Vector(pts[idx_p])
+                if idx_p == 0:
+                    tang = (Vector(pts[1]) - p).normalized()
+                elif idx_p == n_p - 1:
+                    tang = (p - Vector(pts[idx_p - 1])).normalized()
+                else:
+                    tang = (Vector(pts[idx_p + 1]) - Vector(pts[idx_p - 1])).normalized()
+                out_n = Vector((p.x - hcx, p.y - hcy, p.z - hcz)).normalized()
+                side_v = tang.cross(out_n)
+                if side_v.length < 1e-5:
+                    side_v = Vector((1, 0, 0))
+                else:
+                    side_v.normalize()
+                up_v = side_v.cross(tang).normalized()
+                w_, t_ = widths[idx_p], thicks[idx_p]
+                prof = [
+                    p - side_v * w_,
+                    p - side_v * (w_ * 0.55) + up_v * t_,
+                    p + side_v * (w_ * 0.55) + up_v * t_,
+                    p + side_v * w_,
+                    p + side_v * (w_ * 0.55) - up_v * (t_ * 0.45),
+                    p - side_v * (w_ * 0.55) - up_v * (t_ * 0.45),
+                ]
+                rings.append([bm_tb.verts.new(q) for q in prof])
+            for r_i in range(n_p - 1):
+                r0, r1 = rings[r_i], rings[r_i + 1]
+                for j in range(6):
+                    jn = (j + 1) % 6
+                    try:
+                        bm_tb.faces.new((r0[j], r0[jn], r1[jn], r1[j]))
+                    except ValueError:
+                        pass
+            try:
+                bm_tb.faces.new(rings[0][::-1])
+                bm_tb.faces.new(rings[-1])
+            except ValueError:
+                pass
+
+        def skull_pt(az, elev, lift=1.0):
+            ce, se = math.cos(elev), math.sin(elev)
+            return (
+                hcx + math.sin(az) * ce * hrx * lift,
+                hcy - math.cos(az) * ce * hry * lift,
+                hcz + se * hrz * lift,
+            )
+
+        # 1. Sleek swept top canopy (close to skull, covering crown cleanly from side to side)
+        for k_i in range(15):
+            u_k = k_i / 14.0
+            az0 = -1.15 + 2.30 * u_k
+            elev0 = 1.12 - 0.15 * abs(u_k - 0.5)
+            az_end = az0 + 0.18 * (0.5 - u_k)
+            elev_end = 0.28 + 0.08 * math.sin(k_i * 1.9)
+            pts = []
+            for j_s in range(6):
+                t_s = j_s / 5.0
+                az = az0 + (az_end - az0) * t_s
+                el = elev0 + (elev_end - elev0) * (t_s ** 1.05)
+                lift = 1.02 + 0.032 * math.sin(t_s * math.pi)
+                pts.append(skull_pt(az, el, lift))
+            ws = [0.015 * S, 0.020 * S, 0.021 * S, 0.017 * S, 0.010 * S, 0.003 * S]
+            ts = [0.005 * S, 0.008 * S, 0.008 * S, 0.007 * S, 0.004 * S, 0.0015 * S]
+            add_lock(pts, ws, ts)
+
+        # 2. Natural anime forehead bangs (softly parted, hugging brow curve)
+        bang_specs = [
+            (-0.62, -0.70, 0.16),
+            (-0.42, -0.48, 0.18),
+            (-0.22, -0.26, 0.22),
+            (-0.04, 0.04, 0.25),
+            (0.16, 0.24, 0.20),
+            (0.36, 0.44, 0.17),
+            (0.56, 0.66, 0.16),
+        ]
+        for az_s, az_e, el_e in bang_specs:
+            pts = []
+            for j_s in range(5):
+                t_s = j_s / 4.0
+                az = az_s + (az_e - az_s) * t_s
+                el = 0.85 + (el_e - 0.85) * (t_s ** 1.08)
+                lift = 1.025 + 0.028 * math.sin(t_s * math.pi)
+                pts.append(skull_pt(az, el, lift))
+            ws = [0.013 * S, 0.016 * S, 0.014 * S, 0.008 * S, 0.0025 * S]
+            ts = [0.005 * S, 0.007 * S, 0.006 * S, 0.004 * S, 0.0015 * S]
+            add_lock(pts, ws, ts)
+
+        tb_mesh = bpy.data.meshes.new("HairTwoBlock")
+        bm_tb.to_mesh(tb_mesh)
+        bm_tb.free()
+        for pl in tb_mesh.polygons:
+            pl.use_smooth = True
+        tb_obj = bpy.data.objects.new("HairTwoBlock", tb_mesh)
+        bpy.context.collection.objects.link(tb_obj)
+        tb_obj.data.materials.append(M_HAIR)
+        hb_idx = BIDX["Head"]
+        w_tb = np.zeros((len(tb_mesh.vertices), len(BONES)))
+        w_tb[:, hb_idx] = 1.0
+        bind(tb_obj, w_tb)
+        HEAD_EXTRAS.append(tb_obj)
+
     T("hair")
 
 
@@ -1079,6 +1192,52 @@ def capture_neck(o, co_, nr_):
 
 top_obj = garment("Top", tights, top_keep, TOP_CUTS, top_offset, C["top"], 0.88,
                   post=capture_neck if top_kind == "kemeja" else None)
+
+if G.get("blazer", False):
+    B_HEM = G.get("blazer_hem", 0.475) * H
+    BLAZER_CUTS = []
+    for sd in "LR":
+        pt, nn = arm_point(sd, 0.955)
+        BLAZER_CUTS.append((pt, nn, ARMB))
+    BLAZER_CUTS.append((Vector((0, 0, B_HEM)), Vector((0, 0, -1)), not_arm))
+    BLAZER_CUTS.append((NB_PT + Vector((0, 0, 0.008 * S)), Vector((0, -0.55, 1)).normalized(), None))
+
+    def blazer_keep(P, dom):
+        is_arm = np.isin(dom, list(ARMB))
+        base_keep = ~np.isin(dom, list(HANDB | FOOTB)) & ((P[:, 2] > B_HEM - 0.04) | is_arm)
+        # Open-front tailored V-cutout showing the grey crew-neck tee underneath
+        t_up = smoothstep(0.60 * H, 0.82 * H, P[:, 2])
+        t_lo = smoothstep(0.60 * H, B_HEM, P[:, 2])
+        open_w = (0.030 + 0.026 * t_up + 0.012 * t_lo) * H
+        in_opening = (~is_arm) & (P[:, 1] < -0.025 * S) & (np.abs(P[:, 0]) < open_w)
+        return base_keep & (~in_opening)
+
+    def blazer_offset(P, N, dom):
+        arm = np.isin(dom, list(ARMB))
+        belly = smoothstep(0.75 * H, B_HEM, P[:, 2])
+        off = 0.0165 + 0.0075 * belly
+        off = np.where(arm, 0.0155 + 0.006 * smoothstep(0.75 * H, 0.45 * H, P[:, 2]), off)
+        return off
+
+    def smooth_blazer_edge(o, co_, nr_):
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bv = [v for v in bm.verts if v.is_boundary and v.co.y < -0.02 * S]
+        for _ in range(14):
+            upd = {}
+            for v in bv:
+                nb_ = [e.other_vert(v) for e in v.link_edges if e.is_boundary]
+                if len(nb_) == 2:
+                    upd[v] = v.co * 0.4 + (nb_[0].co + nb_[1].co) * 0.3
+            for v, p_ in upd.items():
+                v.co = p_
+        bm.to_mesh(o.data)
+        bm.free()
+        co_[:] = vco(o)
+        nr_[:] = vnr(o)
+
+    blazer_obj = garment("Blazer", tights, blazer_keep, BLAZER_CUTS, blazer_offset,
+                         C.get("blazer", "#2b3550"), 0.80, thick=0.004, post=smooth_blazer_edge)
 
 if legs != "none":
     knee_frac = 0.47 if legs == "knee" else 0.955
