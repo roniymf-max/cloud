@@ -31,20 +31,20 @@ type V3 = [number, number, number];
 type Shot = {from: number; place: AshPlace; p0: V3; p1: V3; l0: V3; l1: V3; fov: number};
 
 const SHOTS: Shot[] = [
-  // Shot 1 (0.0 - 11.6s): Wide/Full-body wet night street with KOPI neon, slow push-in
-  {from: 0.0, place: 'street', p0: [0.35, 1.32, 3.05], p1: [0.22, 1.38, 2.15], l0: [-0.35, 1.15, -1.6], l1: [-0.20, 1.25, -1.6], fov: 38},
-  // Shot 2 (11.6 - 19.7s): Medium 3/4 side angle on rainy street — quiet shame & head bowed
-  {from: 11.6, place: 'street', p0: [1.15, 1.48, -0.35], p1: [0.95, 1.44, -0.60], l0: [-0.25, 1.36, -1.65], l1: [-0.25, 1.32, -1.65], fov: 34},
-  // Shot 3 (19.7 - 27.7s): Intimate close-up portrait — looking up gently as warm light hits
-  {from: 19.7, place: 'street', p0: [0.28, 1.62, -0.58], p1: [0.18, 1.63, -0.78], l0: [-0.18, 1.56, -1.62], l1: [-0.18, 1.58, -1.62], fov: 30},
-  // Shot 4 (27.7 - 34.2s): Wide 3/4 rear-tracking walk across wet marble mosque courtyard toward glowing dome & minarets
-  {from: 27.7, place: 'courtyard', p0: [1.85, 1.75, 2.8], p1: [1.55, 1.72, -1.8], l0: [0.0, 1.85, -12.0], l1: [0.0, 2.1, -16.0], fov: 50},
-  // Shot 5 (34.2 - 40.5s): Wide low-angle 3/4 tracking shot framing walking character + grand dome, minarets & hanging lanterns
-  {from: 34.2, place: 'courtyard', p0: [-2.15, 1.48, -2.2], p1: [-1.75, 1.52, -5.6], l0: [0.0, 2.15, -14.0], l1: [0.0, 2.45, -17.0], fov: 54},
-  // Shot 6 (40.5 - 48.0s): Inside mosque hall — medium shot raising hands in du'a, head bowed in repentance
-  {from: 40.5, place: 'hall', p0: [0.48, 1.45, 1.65], p1: [0.34, 1.48, 1.25], l0: [0.0, 1.42, -0.4], l1: [0.0, 1.45, -0.4], fov: 34},
-  // Shot 7 (48.0 - 60.0s): Golden sunrise rays pouring through carved mashrabiya window, slow majestic pull-back
-  {from: 48.0, place: 'hall', p0: [-0.36, 1.50, 1.22], p1: [-0.55, 1.58, 1.88], l0: [0.0, 1.52, -0.4], l1: [0.0, 1.62, -0.4], fov: 36},
+  // Shot 1 (0.0 - 11.6s): Wide environmental wet night street — Karaoke/Night Club on left, deep neon city receding behind
+  {from: 0.0, place: 'street', p0: [0.85, 1.48, 2.75], p1: [0.65, 1.45, 2.05], l0: [-0.95, 1.55, -3.5], l1: [-0.85, 1.50, -3.5], fov: 46},
+  // Shot 2 (11.6 - 19.7s): Medium-wide 3/4 street angle — comfortable distance showing club entrance, rain & neon reflections
+  {from: 11.6, place: 'street', p0: [1.55, 1.52, 0.35], p1: [1.35, 1.48, -0.05], l0: [-0.95, 1.38, -2.5], l1: [-0.95, 1.36, -2.5], fov: 42},
+  // Shot 3 (19.7 - 27.7s): Medium-wide low-angle 3/4 looking down the deep rainy neon street (NOT tight close-up)
+  {from: 19.7, place: 'street', p0: [-1.55, 1.25, 0.55], p1: [-1.35, 1.28, 0.15], l0: [-0.45, 1.55, -2.6], l1: [-0.35, 1.62, -2.8], fov: 42},
+  // Shot 4 (27.7 - 34.2s): Wide 3/4 rear-tracking walk across wet marble courtyard — character centered, dome & dawn sky glowing ahead
+  {from: 27.7, place: 'courtyard', p0: [1.15, 1.58, 3.4], p1: [0.95, 1.62, -1.4], l0: [0.15, 3.0, -16.0], l1: [0.0, 3.6, -20.0], fov: 54},
+  // Shot 5 (34.2 - 40.5s): Wide majestic low-angle 3/4 courtyard tracking — character cleanly framed right-third + ribbed dome, minarets & dawn sky
+  {from: 34.2, place: 'courtyard', p0: [-0.45, 1.38, -2.0], p1: [-0.25, 1.48, -6.0], l0: [0.25, 3.3, -18.0], l1: [0.10, 4.0, -21.0], fov: 54},
+  // Shot 6 (40.5 - 48.0s): Medium-wide mosque hall — full/knees-up raising hands in du'a framed by pillars, chandelier & dawn windows
+  {from: 40.5, place: 'hall', p0: [0.85, 1.42, 2.65], p1: [0.62, 1.46, 2.15], l0: [0.0, 1.65, -1.2], l1: [0.0, 1.72, -1.5], fov: 44},
+  // Shot 7 (48.0 - 60.0s): Wide majestic pull-back across the sunlit mosque sanctuary with diagonal golden god-rays & dust motes
+  {from: 48.0, place: 'hall', p0: [-0.75, 1.48, 2.25], p1: [-1.05, 1.68, 3.45], l0: [0.0, 1.75, -1.6], l1: [0.0, 2.05, -2.2], fov: 48},
 ];
 
 const shotIdx = (s: number) => {
@@ -57,9 +57,9 @@ const mixV = (a: V3, b: V3, k: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
 const GRADES: Record<AshPlace, Grade> = {
-  street: {sat: 0.90, shadow: [-0.04, 0.0, 0.06], highlight: [0.09, 0.05, -0.01], contrast: 1.20, lift: 0.0, vignette: 0.80, bloom: 0.45, dof: 0.35},
-  courtyard: {sat: 0.94, shadow: [-0.03, 0.0, 0.05], highlight: [0.10, 0.06, -0.01], contrast: 1.16, lift: 0.0, vignette: 0.72, bloom: 0.50, dof: 0.30},
-  hall: {sat: 0.96, shadow: [-0.02, 0.0, 0.03], highlight: [0.12, 0.08, -0.02], contrast: 1.14, lift: 0.01, vignette: 0.70, bloom: 0.52, dof: 0.32},
+  street: {sat: 0.96, shadow: [-0.05, -0.01, 0.08], highlight: [0.10, 0.04, 0.05], contrast: 1.24, lift: -0.01, vignette: 0.78, bloom: 0.42, dof: 0.24},
+  courtyard: {sat: 0.98, shadow: [-0.04, -0.01, 0.06], highlight: [0.12, 0.07, -0.02], contrast: 1.20, lift: 0.0, vignette: 0.70, bloom: 0.44, dof: 0.20},
+  hall: {sat: 1.0, shadow: [-0.03, -0.01, 0.05], highlight: [0.14, 0.09, -0.03], contrast: 1.22, lift: 0.0, vignette: 0.72, bloom: 0.46, dof: 0.22},
 };
 
 // ---------- Character Skeletal Clips, World Path & Expressions ----------
@@ -76,15 +76,15 @@ const CLIPS: ClipKey[] = [
 ];
 
 const PATH: PathKey[] = [
-  // Standing on rainy street facing slightly right-front toward camera
-  {at: f(0.0), x: -0.22, z: -1.62, rotY: 0.32},
-  {at: f(27.65), x: -0.22, z: -1.62, rotY: 0.32},
-  // Walking forward along wet marble mosque courtyard toward -z (mosque entrance at z=-22)
-  {at: f(27.7), x: 0.0, z: -1.2, rotY: Math.PI},
-  {at: f(40.45), x: 0.0, z: -10.8, rotY: Math.PI, lin: true},
-  // Standing inside carved mosque archway facing slightly forward-left in du'a
-  {at: f(40.5), x: 0.0, z: -0.4, rotY: 0.18},
-  {at: f(60.0), x: 0.0, z: -0.4, rotY: 0.18},
+  // Standing on rainy sidewalk edge outside corner Karaoke/Night Club, facing slightly right-front
+  {at: f(0.0), x: -0.75, z: -2.2, rotY: 0.28},
+  {at: f(27.65), x: -0.75, z: -2.2, rotY: 0.28},
+  // Walking forward along wet marble courtyard beside the octagonal fountain toward the mosque portal
+  {at: f(27.7), x: 0.65, z: -1.5, rotY: Math.PI},
+  {at: f(40.45), x: 0.65, z: -11.2, rotY: Math.PI, lin: true},
+  // Standing inside grand mosque hall bathed in golden dawn rays, raising hands in du'a
+  {at: f(40.5), x: 0.0, z: -0.6, rotY: 0.14},
+  {at: f(60.0), x: 0.0, z: -0.6, rotY: 0.14},
 ];
 
 const FACE: FaceKey[] = [
@@ -246,7 +246,12 @@ const EndCard: React.FC = () => {
 export const Ashoituka: React.FC = () => {
   const fontsReady = useFonts();
   const frame = useCurrentFrame();
-  const chars = useCharacters({v6: 'models/v6/tokoh_v6_mh.glb'});
+  const chars = useCharacters({
+    v6: 'models/v6/tokoh_v6_mh.glb',
+    club: 'models/ashoituka/club_corner.glb',
+    mosque: 'models/ashoituka/mosque_sanctuary.glb',
+    hall: 'models/ashoituka/mosque_hall_hero.glb',
+  });
   const s = frame / FPS;
   const idx = shotIdx(s);
   const place = SHOTS[idx].place;
@@ -268,12 +273,20 @@ export const Ashoituka: React.FC = () => {
 
   return (
     <AbsoluteFill style={{background: '#04070f'}}>
-      <ThreeCanvas width={1080} height={1920} shadows camera={{fov: 38, near: 0.05, far: 120, position: [0, 1.4, 3]}}>
+      <ThreeCanvas width={1080} height={1920} shadows camera={{fov: 46, near: 0.05, far: 160, position: [0.85, 1.48, 2.75]}}>
         <Director />
-        <AshoitukaSet place={place} dawn={dawn} />
         <PostFX grade={GRADES[place]} />
         {fontsReady && chars && (
           <>
+            <AshoitukaSet
+              place={place}
+              dawn={dawn}
+              models={{
+                club: chars.club.scene,
+                mosque: chars.mosque.scene,
+                hall: chars.hall.scene,
+              }}
+            />
             <Character
               asset={chars.v6}
               clips={CLIPS}
