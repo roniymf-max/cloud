@@ -1,0 +1,144 @@
+{
+  "total_narration_end": 139.33,
+  "acts": [
+    {
+      "id": "act1",
+      "from": 3.0,
+      "to": 29.85
+    },
+    {
+      "id": "act2",
+      "from": 32.05,
+      "to": 53.35
+    },
+    {
+      "id": "act3",
+      "from": 55.75,
+      "to": 84.56
+    },
+    {
+      "id": "act4",
+      "from": 86.96,
+      "to": 112.17
+    },
+    {
+      "id": "act5",
+      "from": 114.57,
+      "to": 136.33
+    }
+  ],
+  "cues": [
+    {
+      "id": "act1_1",
+      "act": "act1",
+      "from": 3.0,
+      "to": 6.39,
+      "text": "Desember tinggal menyisakan satu lembar terakhir."
+    },
+    {
+      "id": "act1_2",
+      "act": "act1",
+      "from": 6.39,
+      "to": 21.27,
+      "text": "Di luar, orang-orang mulai menghitung mundur. Lampu kota menyala, dan layar ponsel penuh dengan ringkasan pencapaian: ada yang baru membeli rumah, ada yang naik jabatan, ada yang akhirnya menuntaskan mimpi besarnya."
+    },
+    {
+      "id": "act1_3",
+      "act": "act1",
+      "from": 21.27,
+      "to": 29.85,
+      "text": "Sementara kamu… duduk di meja yang sama, di ruangan yang sama, memandangi buku catatan yang kamu tulis di awal Januari lalu."
+    },
+    {
+      "id": "act2_1",
+      "act": "act2",
+      "from": 32.05,
+      "to": 34.77,
+      "text": "Sebagian besar daftar itu belum tercentang."
+    },
+    {
+      "id": "act2_2",
+      "act": "act2",
+      "from": 34.77,
+      "to": 44.37,
+      "text": "Ada rencana yang terpaksa berhenti di tengah jalan karena keadaan. Ada usaha yang sudah kamu perjuangkan habis-habisan, tapi hasilnya belum juga datang."
+    },
+    {
+      "id": "act2_3",
+      "act": "act2",
+      "from": 44.37,
+      "to": 53.35,
+      "text": "Lalu pelan-pelan, satu kalimat yang paling menyakitkan mulai berbisik di kepalamu: “Setahun penuh sudah berlalu… tapi aku belum jadi apa-apa.”"
+    },
+    {
+      "id": "act3_1",
+      "act": "act3",
+      "from": 55.75,
+      "to": 63.23,
+      "text": "Tunggu sebentar. Sebelum kamu menghakimi dirimu sendiri sekejam itu… coba lihat lagi setahun ke belakang dengan mata yang lebih jujur."
+    },
+    {
+      "id": "act3_2",
+      "act": "act3",
+      "from": 63.23,
+      "to": 70.16,
+      "text": "Bukankah ada hari-hari di mana hatimu nyaris hancur, tapi kamu tetap memilih bangun pagi dan bekerja dengan cara yang halal?"
+    },
+    {
+      "id": "act3_3",
+      "act": "act3",
+      "from": 70.16,
+      "to": 77.41,
+      "text": "Bukankah ada malam-malam ketika doa terasa lama dijawab, tapi kamu tetap membentangkan sajadah dan tidak pergi meninggalkan Allah?"
+    },
+    {
+      "id": "act3_4",
+      "act": "act3",
+      "from": 77.41,
+      "to": 84.56,
+      "text": "Bukankah ada saat-saat ketika kamu punya alasan untuk menyerah, tapi kamu tetap bertahan demi keluarga yang menunggumu di rumah?"
+    },
+    {
+      "id": "act4_1",
+      "act": "act4",
+      "from": 86.96,
+      "to": 92.33,
+      "text": "Dunia memang hanya menghitung apa yang terlihat di permukaan: angka, gelar, dan tepuk tangan."
+    },
+    {
+      "id": "act4_2",
+      "act": "act4",
+      "from": 92.33,
+      "to": 101.73,
+      "text": "Tapi di sisi Allah, yang paling mahal bukanlah seberapa cepat kamu sampai ke garis finis—melainkan seberapa setia kamu menjaga langkahmu tetap bersih di jalan-Nya."
+    },
+    {
+      "id": "act4_3",
+      "act": "act4",
+      "from": 101.73,
+      "to": 112.17,
+      "text": "Allah berfirman dalam surah Al-Ankabut ayat enam puluh sembilan: “Dan orang-orang yang bersungguh-sungguh di jalan Kami, sungguh akan Kami tunjukkan kepada mereka jalan-jalan Kami.”"
+    },
+    {
+      "id": "act5_1",
+      "act": "act5",
+      "from": 114.57,
+      "to": 120.28,
+      "text": "Jadi, kalau akhir tahun ini kamu merasa belum jadi apa-apa di mata manusia… tidak apa-apa."
+    },
+    {
+      "id": "act5_2",
+      "act": "act5",
+      "from": 120.28,
+      "to": 128.15,
+      "text": "Selama kamu masih menjaga imanmu, masih memilih jalan yang halal, dan masih mau bangkit meski pelan—kamu tidak pernah gagal."
+    },
+    {
+      "id": "act5_3",
+      "act": "act5",
+      "from": 128.15,
+      "to": 136.33,
+      "text": "Tutup tahun ini dengan syukur. Karena Allah tidak pernah menyia-nyiakan satu langkah pun dari hamba yang tidak berhenti berusaha."
+    }
+  ]
+}
