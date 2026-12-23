@@ -1,0 +1,58 @@
+{
+  "name": "raka_r14",
+  "height": 1.72,
+  "head_scale": 1.02,
+  "build": 0.90,
+  "hair": true,
+  "hairline": 0.14,
+  "hair_style": {
+    "type": "sidepart"
+  },
+  "glasses": false,
+  "mustache": true,
+  "beard": {
+    "len": 0.42,
+    "full": 0.62
+  },
+  "garments": {
+    "top": "kaos",
+    "sleeve": "long",
+    "legs": "long",
+    "closed_shoes": true,
+    "top_hem": 0.46,
+    "top_off": 0.008,
+    "pants_top": 0.54
+  },
+  "colors": {
+    "skin": "#b6845e",
+    "top": "#4c5f50",
+    "pants": "#2a2e36",
+    "hair": "#36251a",
+    "beard": "#2b1d14",
+    "glasses": "#22201e",
+    "iris": "#4d2f18",
+    "shoes": "#3a322c",
+    "strap": "#3a322c",
+    "trim": "#3a4a3e"
+  },
+  "mh": {
+    "gender": 1.0,
+    "age": 0.48,
+    "muscle": 0.38,
+    "weight": 0.34,
+    "height": 0.54,
+    "proportions": 0.58,
+    "african": 0.10,
+    "asian": 0.45,
+    "caucasian": 0.45
+  },
+  "toon": true,
+  "brow": {
+    "thick": 1.25,
+    "arch": 0.55
+  },
+  "neck_shorten": 0.012,
+  "neck_back": 0.006,
+  "neck_thick": 0.85,
+  "arm_thick": 0.94
+}

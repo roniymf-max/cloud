@@ -946,6 +946,143 @@ if HAS_HAIR:
         bind(tb_obj, w_tb)
         HEAD_EXTRAS.append(tb_obj)
 
+    # Swept side-parted wavy hair (parted left, voluminous wave swept across right forehead — distinct from twoblock!)
+    if SPEC.get("hair_style", {}).get("type") == "sidepart":
+        bm_sp = bmesh.new()
+        hcx, hcy, hcz = 0.0, float(HCY + 0.004 * S), float(EYE_Z + 0.022 * S)
+        hrx = float(HRX) * 1.02
+        hry = float(RY) * 1.03
+        hrz = float(HEAD_TOP - hcz) * 1.03
+
+        def add_sp_lock(pts, widths, thicks):
+            rings = []
+            n_p = len(pts)
+            for idx_p in range(n_p):
+                p = Vector(pts[idx_p])
+                tang = (Vector(pts[1]) - p).normalized() if idx_p == 0 else (
+                    (p - Vector(pts[idx_p - 1])).normalized() if idx_p == n_p - 1 else (Vector(pts[idx_p + 1]) - Vector(pts[idx_p - 1])).normalized()
+                )
+                out_n = Vector((p.x - hcx, p.y - hcy, p.z - hcz)).normalized()
+                side_v = tang.cross(out_n)
+                side_v = Vector((1, 0, 0)) if side_v.length < 1e-5 else side_v.normalized()
+                up_v = side_v.cross(tang).normalized()
+                w_, t_ = widths[idx_p], thicks[idx_p]
+                prof = [
+                    p - side_v * w_,
+                    p - side_v * (w_ * 0.55) + up_v * t_,
+                    p + side_v * (w_ * 0.55) + up_v * t_,
+                    p + side_v * w_,
+                    p + side_v * (w_ * 0.55) - up_v * (t_ * 0.45),
+                    p - side_v * (w_ * 0.55) - up_v * (t_ * 0.45),
+                ]
+                rings.append([bm_sp.verts.new(q) for q in prof])
+            for r_i in range(n_p - 1):
+                r0, r1 = rings[r_i], rings[r_i + 1]
+                for j in range(6):
+                    jn = (j + 1) % 6
+                    try:
+                        bm_sp.faces.new((r0[j], r0[jn], r1[jn], r1[j]))
+                    except ValueError:
+                        pass
+
+        def sp_pt(az, elev, lift=1.0):
+            ce, se = math.cos(elev), math.sin(elev)
+            return (hcx + math.sin(az) * ce * hrx * lift, hcy - math.cos(az) * ce * hry * lift, hcz + se * hrz * lift)
+
+        # Swept-right voluminous quiff / side-part wave starting from left part (az ~ -0.55) across to right temple
+        for k_i in range(14):
+            u = k_i / 13.0
+            az0 = -0.58 + 0.35 * u
+            az1 = 0.25 + 1.05 * u
+            elev0 = 0.85 + 0.45 * math.sin(u * math.pi)
+            elev1 = 0.42 + 0.32 * (1.0 - u)
+            pts = []
+            for s_i in range(7):
+                t_s = s_i / 6.0
+                az = az0 + (az1 - az0) * t_s
+                el = elev0 + (elev1 - elev0) * t_s + 0.16 * math.sin(t_s * math.pi)
+                lift = 1.04 + 0.16 * math.sin(t_s * math.pi) * (1.0 - 0.3 * u)
+                pts.append(sp_pt(az, el, lift))
+            widths = [0.022 * S * (0.65 + 0.55 * math.sin((j / 6.0) * math.pi)) for j in range(7)]
+            thicks = [0.014 * S * (0.55 + 0.65 * math.sin((j / 6.0) * math.pi)) for j in range(7)]
+            add_sp_lock(pts, widths, thicks)
+
+        # Left side swept back neatly behind ear
+        for k_i in range(6):
+            u = k_i / 5.0
+            az0 = -0.75 - 0.55 * u
+            az1 = -1.45 - 0.50 * u
+            pts = [sp_pt(az0 + (az1 - az0) * (j / 5.0), 0.72 - 0.48 * (j / 5.0), 1.03 + 0.04 * math.sin(j / 5.0 * math.pi)) for j in range(6)]
+            add_sp_lock(pts, [0.018 * S] * 6, [0.010 * S] * 6)
+
+        # Textured back crown volume
+        for k_i in range(10):
+            u = k_i / 9.0
+            az = 2.15 + 1.98 * u
+            pts = [sp_pt(az, 1.08 - 1.15 * (j / 5.0), 1.05 + 0.04 * math.sin(j / 5.0 * math.pi)) for j in range(6)]
+            add_sp_lock(pts, [0.022 * S] * 6, [0.011 * S] * 6)
+
+        bmesh.ops.recalc_face_normals(bm_sp, faces=bm_sp.faces)
+        sp_mesh = bpy.data.meshes.new("HairSidePart")
+        bm_sp.to_mesh(sp_mesh)
+        bm_sp.free()
+        for p in sp_mesh.polygons:
+            p.use_smooth = True
+        sp_obj = bpy.data.objects.new("HairSidePart", sp_mesh)
+        bpy.context.collection.objects.link(sp_obj)
+        sp_obj.data.materials.append(M_HAIR)
+        hb_idx = BIDX["Head"]
+        w_sp = np.zeros((len(sp_mesh.vertices), len(BONES)))
+        w_sp[:, hb_idx] = 1.0
+        bind(sp_obj, w_sp)
+        HEAD_EXTRAS.append(sp_obj)
+
+    # Optional thin-rimmed rectangular glasses bound to Head bone
+    if SPEC.get("glasses"):
+        bm_gl = bmesh.new()
+        fy = float(HCY - RY * 1.06)
+        fz = float(EYE_Z - 0.002 * S)
+        ed = float(EYE_DX)
+        rw, rh, th = 0.026 * S, 0.016 * S, 0.0032 * S
+
+        def add_bar(a, b, r):
+            v = Vector(b) - Vector(a)
+            ln = v.length
+            if ln < 1e-6:
+                return
+            mid = (Vector(a) + Vector(b)) * 0.5
+            mat_r = v.normalized().to_track_quat("Z", "Y").to_matrix().to_4x4()
+            mat_r.translation = mid
+            bmesh.ops.create_cube(bm_gl, size=1.0, matrix=mat_r @ Matrix.Diagonal((r * 2, r * 2, ln + r, 1.0)))
+
+        for side in (-1, 1):
+            cx = side * ed
+            c0 = (cx - rw, fy, fz - rh)
+            c1 = (cx + rw, fy, fz - rh)
+            c2 = (cx + rw, fy, fz + rh)
+            c3 = (cx - rw, fy, fz + rh)
+            add_bar(c0, c1, th)
+            add_bar(c1, c2, th)
+            add_bar(c2, c3, th)
+            add_bar(c3, c0, th)
+            # Temple arm reaching back to ear
+            outer_x = cx + side * rw
+            add_bar((outer_x, fy, fz + rh * 0.35), (side * (HRX * 1.02), float(HCY + 0.01 * S), fz + rh * 0.25), th * 0.85)
+        # Nose bridge
+        add_bar((-ed + rw, fy, fz + rh * 0.2), (ed - rw, fy, fz + rh * 0.2), th * 0.9)
+
+        gl_mesh = bpy.data.meshes.new("Glasses")
+        bm_gl.to_mesh(gl_mesh)
+        bm_gl.free()
+        gl_obj = bpy.data.objects.new("Glasses", gl_mesh)
+        bpy.context.collection.objects.link(gl_obj)
+        gl_obj.data.materials.append(mat("GlassesFrame", C.get("glasses", "#242220"), 0.25, spec=0.85))
+        hb_idx = BIDX["Head"]
+        w_gl = np.zeros((len(gl_mesh.vertices), len(BONES)))
+        w_gl[:, hb_idx] = 1.0
+        bind(gl_obj, w_gl)
+        HEAD_EXTRAS.append(gl_obj)
+
     T("hair")
 
 

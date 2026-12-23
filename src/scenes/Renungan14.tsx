@@ -58,21 +58,22 @@ const mixV = (a: V3, b: V3, k: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
 const GRADES: Record<R14Place, Grade> = {
-  room: {sat: 0.94, shadow: [-0.04, 0.0, 0.06], highlight: [0.10, 0.06, -0.02], contrast: 1.22, lift: 0.0, vignette: 0.78, bloom: 0.38, dof: 0.22},
-  veranda: {sat: 0.92, shadow: [-0.05, 0.01, 0.07], highlight: [0.11, 0.06, -0.02], contrast: 1.24, lift: 0.0, vignette: 0.80, bloom: 0.42, dof: 0.22},
-  prayer: {sat: 0.95, shadow: [-0.04, 0.0, 0.06], highlight: [0.10, 0.06, -0.02], contrast: 1.20, lift: 0.0, vignette: 0.76, bloom: 0.40, dof: 0.22},
-  dawn: {sat: 1.02, shadow: [-0.02, 0.0, 0.03], highlight: [0.14, 0.09, -0.03], contrast: 1.18, lift: 0.01, vignette: 0.68, bloom: 0.46, dof: 0.20},
+  room: {sat: 0.96, shadow: [-0.04, 0.0, 0.06], highlight: [0.09, 0.05, -0.02], contrast: 1.22, lift: 0.0, vignette: 0.78, bloom: 0.28, dof: 0.22},
+  veranda: {sat: 0.94, shadow: [-0.05, 0.01, 0.07], highlight: [0.10, 0.05, -0.02], contrast: 1.24, lift: 0.0, vignette: 0.80, bloom: 0.34, dof: 0.22},
+  prayer: {sat: 0.96, shadow: [-0.04, 0.0, 0.06], highlight: [0.09, 0.05, -0.02], contrast: 1.20, lift: 0.0, vignette: 0.76, bloom: 0.32, dof: 0.22},
+  dawn: {sat: 1.02, shadow: [-0.02, 0.0, 0.03], highlight: [0.13, 0.08, -0.03], contrast: 1.18, lift: 0.01, vignette: 0.68, bloom: 0.38, dof: 0.20},
 };
 
 // ---------- Character Skeletal Clips, World Path & Expressions ----------
 
 const CLIPS: ClipKey[] = [
   {at: f(0.0), clip: 'sit_phone_still', fade: 0},
-  {at: f(16.0), clip: 'sit_idle', fade: 0.6},
+  {at: f(15.5), clip: 'sit_read', fade: 0.6},
   {at: f(32.0), clip: 'sit_slump', fade: 0.8},
-  {at: f(55.0), clip: 'idle', fade: 0.2},
-  {at: f(63.0), clip: 'look_down', fade: 0.6},
-  {at: f(74.0), clip: 'idle', fade: 0.6},
+  {at: f(55.0), clip: 'walk', fade: 0.2},
+  {at: f(58.4), clip: 'idle', fade: 0.5},
+  {at: f(64.0), clip: 'look_down', fade: 0.6},
+  {at: f(74.5), clip: 'idle', fade: 0.6},
   {at: f(86.0), clip: 'idle', fade: 0.2},
   {at: f(92.0), clip: 'dua_in', loop: false, fade: 0.5},
   {at: f(94.0), clip: 'dua', fade: 0.5},
@@ -83,9 +84,10 @@ const PATH: PathKey[] = [
   // Acts 1-2: Seated at the wooden study desk facing the desk/window (-z)
   {at: f(0.0), x: -0.05, z: -1.25, rotY: Math.PI},
   {at: f(54.95), x: -0.05, z: -1.25, rotY: Math.PI},
-  // Act 3: Standing on the rainy veranda looking out gently toward camera-right
-  {at: f(55.0), x: -0.25, z: -0.55, rotY: 0.22, y: 0.10},
-  {at: f(85.95), x: -0.25, z: -0.55, rotY: 0.22, y: 0.10},
+  // Act 3: Steps out from the warm doorway onto the rainy veranda (55.0s -> 58.4s), then pauses in the rain
+  {at: f(55.0), x: 0.15, z: -1.85, rotY: 0.12, y: 0.10},
+  {at: f(58.4), x: -0.25, z: -0.52, rotY: 0.22, y: 0.10, lin: true},
+  {at: f(85.95), x: -0.25, z: -0.52, rotY: 0.22, y: 0.10},
   // Acts 4-5: Standing on the maroon-gold sajadah in the prayer corner
   {at: f(86.0), x: 0.0, z: -0.45, rotY: 0.16, y: 0.0},
   {at: f(144.0), x: 0.0, z: -0.45, rotY: 0.16, y: 0.0},
@@ -282,7 +284,7 @@ export const Renungan14: React.FC = () => {
   const fontsReady = useFonts();
   const frame = useCurrentFrame();
   const chars = useCharacters({
-    v6: 'models/v6/tokoh_v6_mh.glb',
+    v6: 'models/r14/raka_r14_mh.glb',
     room: 'models/r14/room_props.glb',
     veranda: 'models/r14/veranda_hero.glb',
     prayer: 'models/r14/prayer_hero.glb',

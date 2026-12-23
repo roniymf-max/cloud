@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {Reflector} from 'three/examples/jsm/objects/Reflector.js';
 import {useCurrentFrame} from 'remotion';
 import {Rain} from '../World';
+import {Env} from '../d01/common';
 import {canvasTex, prng} from '../warung/textures';
 import {
   AtmosphericSkyDome,
@@ -172,6 +173,7 @@ const PlanarMirror: React.FC<{width: number; height: number; position: [number, 
 // ==============================================================================
 const RoomSet: React.FC<{model: THREE.Group}> = ({model}) => {
   const frame = useCurrentFrame();
+  const t = frame / FPS;
   const plaster = useMemo(() => weatheredPlasterTex('#b8aa95', 141), []);
   const floorTex = useMemo(() => {
     const tx = woodPlankTex('#5c3e28');
@@ -183,8 +185,15 @@ const RoomSet: React.FC<{model: THREE.Group}> = ({model}) => {
   const halo = useMemo(() => warmHaloTex(), []);
   const clone = useMemo(() => model.clone(true), [model]);
 
+  // Organic living micro-animation curves
+  const lampBreath = 0.94 + 0.06 * Math.sin(t * 2.4) + 0.03 * Math.sin(t * 6.7);
+  const clockSecAngle = -Math.floor(t) * (Math.PI / 30);
+  const phonePulse = t > 6.5 && t < 20.5 ? 0.55 + 0.45 * Math.sin(t * 3.8) : 0.15;
+  const fwPulse = Math.max(0, Math.sin(t * 0.72)) ** 4;
+
   return (
     <group>
+      <Env intensity={0.18} />
       <AtmosphericSkyDome dawn={0.04} />
       {/* Distant subtle New Year's Eve bokeh fireworks outside the rainy window! */}
       <DistantFireworksPlane position={[-0.1, 2.3, -9.5]} size={[9.5, 5.2]} intensity={0.95} />
@@ -230,18 +239,42 @@ const RoomSet: React.FC<{model: THREE.Group}> = ({model}) => {
         <meshStandardMaterial map={calTex} roughness={0.7} />
       </mesh>
 
+      {/* Real-time ticking red second hand on the wall clock */}
+      <group position={[-1.22, 2.28, -2.30]} rotation={[0, 0, clockSecAngle]}>
+        <mesh position={[0, 0.06, 0]}>
+          <boxGeometry args={[0.008, 0.13, 0.006]} />
+          <meshBasicMaterial color="#c8322b" />
+        </mesh>
+      </group>
+
+      {/* Rising animated steam wisps curling softly from the warm ceramic tea mug */}
+      {[0, 1, 2, 3].map((i) => {
+        const phase = (t * 0.42 + i * 0.25) % 1;
+        const y = 0.90 + phase * 0.34;
+        const x = 0.48 + Math.sin(t * 1.8 + i * 1.9) * 0.028 * phase;
+        const op = Math.sin(phase * Math.PI) * 0.24;
+        const sc = 0.08 + phase * 0.14;
+        return (
+          <sprite key={i} position={[x, y, -1.98]} scale={[sc, sc * 1.4, 1]}>
+            <spriteMaterial map={halo} color="#dce6f5" transparent opacity={op} depthWrite={false} />
+          </sprite>
+        );
+      })}
+
       {/* Real Blender-modeled 3D Room Props: Desk, Chair, Brass Lamp, Open Notebook, Tea Mug, Phone, Bookshelf, Clock 23:55 */}
       <primitive object={clone} />
 
       {/* Rain falling visibly outside the window */}
       <Rain frame={frame} count={160} zMin={-8} zMax={-2.8} />
 
-      {/* Signature Warm-vs-Cool Lighting: cozy yellow desk lamp vs cool rainy blue window */}
-      <sprite position={[-0.54, 1.12, -2.05]} scale={[0.85, 0.85, 1]}>
-        <spriteMaterial map={halo} transparent opacity={0.26} blending={THREE.AdditiveBlending} depthWrite={false} />
+      {/* Signature Warm-vs-Cool Lighting: breathing desk lamp + phone glow + firework window bounce */}
+      <sprite position={[-0.54, 1.12, -2.05]} scale={[0.68, 0.68, 1]}>
+        <spriteMaterial map={halo} transparent opacity={0.18 * lampBreath} blending={THREE.AdditiveBlending} depthWrite={false} />
       </sprite>
-      <pointLight position={[-0.54, 1.18, -1.90]} color="#ffb85c" intensity={4.5} distance={7.0} decay={2.0} castShadow />
+      <pointLight position={[-0.54, 1.18, -1.90]} color="#ffad48" intensity={3.1 * lampBreath} distance={6.5} decay={2.0} castShadow />
+      <pointLight position={[0.34, 0.92, -1.76]} color="#7cb0ff" intensity={0.85 * phonePulse} distance={1.8} decay={2.2} />
       <pointLight position={[0.35, 1.65, -0.4]} color="#ffcf88" intensity={2.4} distance={6.5} decay={2} />
+      <pointLight position={[-0.1, 2.2, -3.4]} color="#ffae68" intensity={2.2 * fwPulse} distance={7.0} decay={2} />
       <directionalLight position={[0.2, 2.8, -5.5]} intensity={1.35} color="#6ea0e8" />
       <ambientLight intensity={0.26} color="#4e5874" />
     </group>
