@@ -310,7 +310,7 @@ export const Character: React.FC<Props> = ({asset, clips, path, face = [], holds
       hands[h.hand ?? 'R']?.add(p);
       propObjs.set(key, p);
     }
-    const life = (['Spine', 'Chest', 'Neck', 'Head', 'UpperArm_L', 'UpperArm_R'] as const).map((n) => root.getObjectByName(n));
+    const life = (['Hips', 'Spine', 'Chest', 'Neck', 'Head', 'Shoulder_L', 'Shoulder_R', 'UpperArm_L', 'UpperArm_R', 'Forearm_L', 'Forearm_R', 'Hand_L', 'Hand_R'] as const).map((n) => root.getObjectByName(n));
     // finger bones with their rest rotation, for the grip
     const fingers: Record<'L' | 'R', {o: THREE.Object3D; rest: THREE.Quaternion; f: string; j: number}[]> = {L: [], R: []};
     for (const side of ['L', 'R'] as const)
@@ -326,7 +326,7 @@ export const Character: React.FC<Props> = ({asset, clips, path, face = [], holds
 
   if (!asset || !inst) return null;
 
-  // ---- body clips with crossfade ----
+  // ---- body clips with smoothstep crossfade ----
   const mixer = inst.mixer;
   mixer.stopAllAction();
   let cur = 0;
@@ -344,8 +344,9 @@ export const Character: React.FC<Props> = ({asset, clips, path, face = [], holds
     action.time = loop ? t % clip.duration : Math.min(t, clip.duration - 1e-4);
   };
   const k = clips[cur];
-  const fade = k.fade ?? 8;
-  const into = Math.min(1, Math.max(0, (frame - k.at) / fade));
+  const fade = k.fade ?? 12;
+  const rawInto = fade > 0 ? Math.min(1, Math.max(0, (frame - k.at) / fade)) : 1;
+  const into = smooth(rawInto);
   if (cur > 0 && into < 1) {
     apply(clips[cur - 1], 1 - into);
     apply(k, into);
@@ -357,31 +358,59 @@ export const Character: React.FC<Props> = ({asset, clips, path, face = [], holds
   // gaze: when the head and neck bow, the eyes look down with them (upper lids lower)
   let gazeDown = 0;
   {
-    const [, chest0, neck0, head0] = inst.life;
+    const [, , chest0, neck0, head0] = inst.life;
     const ex = (o: THREE.Object3D | undefined) => (o ? new THREE.Euler().setFromQuaternion(o.quaternion).x : 0);
     gazeDown = Math.min(1, Math.max(0, (ex(neck0) + ex(head0) + 0.5 * ex(chest0) - 0.06) / 0.26));
   }
 
-  // ---- secondary motion: breathing, a living head, tiny weight shifts (layered on top of the clip) ----
+  // ---- supple secondary motion: breathing, shoulder/forearm/wrist follow-through, and natural walk hip sway ----
   {
     const t = frame / FPS + blinkSeed * 1.37;
     const breath = Math.sin((t / 3.6) * Math.PI * 2);
+    const breathLag = Math.sin(((t - 0.24) / 3.6) * Math.PI * 2);
     const n1 = Math.sin(t * 0.73) * 0.6 + Math.sin(t * 1.31 + 1.2) * 0.4;
     const n2 = Math.sin(t * 0.57 + 2.1) * 0.6 + Math.sin(t * 1.07 + 0.4) * 0.4;
-    const [spine, chest, neck, head, uaL, uaR] = inst.life;
+    const n1Lag = Math.sin((t - 0.18) * 0.73) * 0.6 + Math.sin((t - 0.18) * 1.31 + 1.2) * 0.4;
+    const [hips, spine, chest, neck, head, shL, shR, uaL, uaR, faL, faR, hL, hR] = inst.life;
     const add = (o: THREE.Object3D | undefined, x: number, y: number, z: number) => {
       if (!o) return;
       o.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z)));
     };
-    add(spine, 0.006 * breath, 0.012 * n2, 0.008 * n1);
-    add(chest, 0.014 * breath, 0.0, 0.0);
-    add(neck, -0.006 * breath, 0.02 * n1, 0.0);
-    add(head, 0.012 * n2, 0.035 * n1, 0.012 * n2);
-    add(uaL, 0.0, 0.0, 0.01 * breath);
-    add(uaR, 0.0, 0.0, -0.01 * breath);
+    const isWalk = k.clip.startsWith('walk') || k.clip.startsWith('run') || k.clip === 'hurry_book';
+    if (isWalk) {
+      // Natural stride pelvis sway + counter-rotating upper torso + stabilized head
+      const stride = Math.sin(t * Math.PI * 2 * 0.92);
+      const strideCos = Math.cos(t * Math.PI * 2 * 0.92);
+      add(hips, 0.015 * strideCos, 0.055 * stride, 0.028 * stride);
+      add(spine, 0.008 * breath, -0.032 * stride, -0.016 * stride);
+      add(chest, 0.014 * breath, -0.026 * stride, -0.010 * stride);
+      add(neck, -0.006 * breath, 0.015 * stride, 0.0);
+      add(head, 0.008 * n2, 0.022 * n1, 0.008 * n2);
+      add(shL, 0.0, 0.0, 0.016 * breath + 0.018 * stride);
+      add(shR, 0.0, 0.0, -0.016 * breath + 0.018 * stride);
+      add(faL, 0.025 * strideCos, 0.0, 0.0);
+      add(faR, -0.025 * strideCos, 0.0, 0.0);
+      add(hL, 0.028 * Math.sin(t * Math.PI * 2 * 0.92 - 0.35), 0.0, 0.015 * n1Lag);
+      add(hR, -0.028 * Math.sin(t * Math.PI * 2 * 0.92 - 0.35), 0.0, -0.015 * n1Lag);
+    } else {
+      add(spine, 0.008 * breath, 0.015 * n2, 0.010 * n1);
+      add(chest, 0.018 * breath, 0.006 * n1, 0.0);
+      add(neck, -0.008 * breath, 0.024 * n1, 0.006 * n2);
+      add(head, 0.016 * n2, 0.042 * n1, 0.016 * n2);
+      add(shL, 0.0, 0.0, 0.014 * breath);
+      add(shR, 0.0, 0.0, -0.014 * breath);
+      add(uaL, 0.008 * breathLag, 0.0, 0.014 * breathLag);
+      add(uaR, 0.008 * breathLag, 0.0, -0.014 * breathLag);
+      // Delayed forearm & soft wrist follow-through for fluid, un-stiff arms
+      add(faL, 0.014 * breathLag + 0.012 * n1Lag, 0.0, 0.008 * n2);
+      add(faR, 0.014 * breathLag - 0.012 * n1Lag, 0.0, -0.008 * n2);
+      add(hL, 0.022 * n1Lag, 0.012 * n2, 0.016 * breathLag);
+      add(hR, -0.022 * n1Lag, -0.012 * n2, -0.016 * breathLag);
+    }
   }
 
-  // ---- grip: the fingers close around what the hand holds (never less than the clip already curls them) ----
+  // ---- grip & natural relaxed finger curl (eliminates stiff splayed hands even when empty) ----
+  const isDua = k.clip.includes('dua');
   for (const side of (getInputProps() as {nogrip?: boolean}).nogrip ? [] : (['L', 'R'] as const)) {
     let target: Grip | null = null;
     let w = 0;
@@ -389,30 +418,41 @@ export const Character: React.FC<Props> = ({asset, clips, path, face = [], holds
       const g = GRIP[h.item];
       const mine = (h.hand ?? 'R') === side || g.both;
       if (!mine) continue;
-      const k = Math.min(smooth(Math.min(1, Math.max(0, (frame - h.from + 5) / 8))), smooth(Math.min(1, Math.max(0, (h.to + 5 - frame) / 8))));
-      if (k > w) {
-        w = k;
+      const kw = Math.min(smooth(Math.min(1, Math.max(0, (frame - h.from + 5) / 8))), smooth(Math.min(1, Math.max(0, (h.to + 5 - frame) / 8))));
+      if (kw > w) {
+        w = kw;
         target = g;
       }
     }
-    if (!target || w <= 0) continue;
     const sg = side === 'L' ? -1 : 1;
     const AMT = [0.85, 1.05, 0.75];
+    // Natural cascade curl when hand is empty (slightly gentler during open-palm dua)
+    const restBase = isDua ? 0.14 : 0.30;
+    const cascade: Record<string, number> = {I: 0.72, M: 0.92, R: 1.12, P: 1.28, T: 0.45};
     for (const b of inst.fingers[side]) {
       const d = b.rest.clone().invert().multiply(b.o.quaternion);
       const e = new THREE.Euler().setFromQuaternion(d, 'XYZ');
-      let want: number;
       const ex = e.x;
-      if (b.f === 'T') {
-        if (b.j === 1) continue;
-        want = target.thumb[0] * [0.5, 0.7, 0.6][b.j - 1];
-      } else want = target.curl * AMT[b.j - 1] * (b.f === 'P' ? 1.08 : b.f === 'I' ? 0.92 : 1);
-      // a little life: fingers settle and press, not frozen
-      want *= 1 + 0.04 * Math.sin(frame / 11 + b.j + (b.f.charCodeAt(0) % 7));
-      const cur = sg * e.z;
-      const z = sg * (cur + (Math.max(cur, want) - cur) * w);
-      d.setFromEuler(new THREE.Euler(ex, e.y, z, 'XYZ'));
-      b.o.quaternion.copy(b.rest).multiply(d);
+      let want: number;
+      if (target && w > 0) {
+        if (b.f === 'T') {
+          if (b.j === 1) continue;
+          want = target.thumb[0] * [0.5, 0.7, 0.6][b.j - 1];
+        } else want = target.curl * AMT[b.j - 1] * (b.f === 'P' ? 1.08 : b.f === 'I' ? 0.92 : 1);
+        want *= 1 + 0.04 * Math.sin(frame / 11 + b.j + (b.f.charCodeAt(0) % 7));
+        const curCurl = sg * e.z;
+        const z = sg * (curCurl + (Math.max(curCurl, want) - curCurl) * w);
+        d.setFromEuler(new THREE.Euler(ex, e.y, z, 'XYZ'));
+        b.o.quaternion.copy(b.rest).multiply(d);
+      } else {
+        if (b.f === 'T' && b.j === 1) continue;
+        const wave = 1 + 0.10 * Math.sin(frame / 18 + b.j * 0.7 + (b.f.charCodeAt(0) % 5));
+        want = restBase * (cascade[b.f] ?? 1.0) * AMT[b.j - 1] * wave;
+        const curCurl = sg * e.z;
+        const z = sg * Math.max(curCurl, want);
+        d.setFromEuler(new THREE.Euler(ex, e.y, z, 'XYZ'));
+        b.o.quaternion.copy(b.rest).multiply(d);
+      }
     }
   }
 

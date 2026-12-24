@@ -1,0 +1,57 @@
+{
+  "name": "kisai",
+  "height": 1.71,
+  "head_scale": 1.05,
+  "build": 0.98,
+  "hair": true,
+  "hair_locks": false,
+  "hairline": 0.06,
+  "garments": {
+    "top": "gamis",
+    "sleeve": "long",
+    "legs": "none",
+    "top_hem": 0.5,
+    "top_off": 0.008
+  },
+  "colors": {
+    "skin": "#c89972",
+    "top": "#2d6268",
+    "hair": "#201712",
+    "beard": "#241a13",
+    "imamah": "#f3ecda",
+    "shoes": "#5a3a22",
+    "strap": "#5a3a22",
+    "iris": "#301d11",
+    "sash": "#e2bc6d",
+    "trim": "#1d4449"
+  },
+  "mh": {
+    "gender": 1.0,
+    "age": 0.60,
+    "muscle": 0.44,
+    "weight": 0.52,
+    "height": 0.54,
+    "proportions": 0.60,
+    "african": 0.08,
+    "asian": 0.28,
+    "caucasian": 0.64
+  },
+  "toon": true,
+  "mustache": true,
+  "beard": {
+    "len": 0.85,
+    "full": 0.95
+  },
+  "imamah": {
+    "bulk": 1.05
+  },
+  "brow": {
+    "thick": 1.2,
+    "arch": 0.55
+  },
+  "neck_shorten": 0.015,
+  "jubah": true,
+  "neck_back": 0.008,
+  "neck_thick": 0.88,
+  "arm_thick": 1.05
+}

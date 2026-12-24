@@ -1819,6 +1819,96 @@ if SPEC.get("peci"):
     EXTRA.append((peci, np.tile(np.eye(len(BONE_NAMES))[BIDX["Head"]], (len(peci.data.vertices), 1))))
 
 # ---------------------------------------------------------------------------
+# 14b. imamah (layered folded Abbasid cloth turban)
+# ---------------------------------------------------------------------------
+if SPEC.get("imamah"):
+    im_cfg = SPEC["imamah"] if isinstance(SPEC["imamah"], dict) else {}
+    bulk = float(im_cfg.get("bulk", 1.0))
+    bvh_h = BVHTree.FromObject(body, bpy.context.evaluated_depsgraph_get())
+    iz0 = EYE_Z + 0.032 * S
+    itop = HEAD_TOP + 0.048 * S * bulk
+    seg = 72
+    base_r = []
+    for j in range(seg):
+        a = 2 * math.pi * j / seg
+        d = Vector((math.cos(a), math.sin(a), 0))
+        rmax = 0.0
+        for zz in np.linspace(iz0 - 0.005, HEAD_TOP - 0.015, 8):
+            o_ = Vector((0, HCY + 0.004, zz))
+            hit = bvh_h.ray_cast(o_ + d * 0.4, -d)
+            if hit[0] is not None:
+                rmax = max(rmax, (Vector((hit[0].x, hit[0].y, 0)) - Vector((o_.x, o_.y, 0))).length)
+        base_r.append(rmax + 0.010 * S)
+    for _ in range(8):
+        base_r = [(base_r[j - 1] + 2 * base_r[j] + base_r[(j + 1) % seg]) / 4 for j in range(seg)]
+    h_ = itop - iz0
+    # Rounded, multi-fold cloth wrap profile (bulges softly around the brow & crown like real wrapped linen)
+    prof = [
+        (0.00, 1.00), (0.14, 1.15 * bulk), (0.30, 1.24 * bulk), (0.48, 1.27 * bulk),
+        (0.66, 1.22 * bulk), (0.82, 1.08 * bulk), (0.93, 0.82), (0.985, 0.45), (1.00, 0.0)
+    ]
+    rows = []
+    for ti, (t, rf) in enumerate(prof):
+        row = []
+        for j in range(seg):
+            a = 2 * math.pi * j / seg
+            # Diagonal cloth wrap ridges around the turban bands
+            fold = 1.0 + (0.032 * math.sin(a * 3.0 + t * 9.5) + 0.016 * math.cos(a * 5.0 - t * 6.0)) * (1.0 - abs(2 * t - 1))
+            r_ = base_r[j] * rf * fold
+            # Gentle classical tilt down toward the back of the head (+Y in Blender)
+            z_ = iz0 + t * h_ - 0.022 * S * math.sin(a) * (1.0 - 0.55 * t)
+            row.append(Vector((math.cos(a) * r_, HCY + 0.006 + math.sin(a) * r_, z_)))
+        rows.append(row)
+    im_mat = mat("Imamah", C.get("imamah", "#f1ead8"), 0.88, spec=0.12)
+    imamah = strip_mesh("Imamah", rows, im_mat, closed=True, thick=0.002)
+    EXTRA.append((imamah, np.tile(np.eye(len(BONE_NAMES))[BIDX["Head"]], (len(imamah.data.vertices), 1))))
+
+# ---------------------------------------------------------------------------
+# 14c. beard (sculpted full scholar jaw & chin beard conformed to lower face)
+# ---------------------------------------------------------------------------
+if SPEC.get("beard"):
+    bd_cfg = SPEC["beard"] if isinstance(SPEC["beard"], dict) else {}
+    bd_len = float(bd_cfg.get("len", 0.7))
+    bd_full = float(bd_cfg.get("full", 0.85))
+    bvh_h = BVHTree.FromObject(body, bpy.context.evaluated_depsgraph_get())
+    # Sample front-hemisphere angles from right cheek (-0.95 rad) across chin (-pi/2) to left cheek (-pi + 0.95 rad)
+    # In MakeHuman Blender space, face looks toward -Y (angle = -pi/2)
+    n_ang = 32
+    n_rows = 10
+    z_top = EYE_Z - 0.038 * S   # cheek/sideburn top
+    z_chin = EYE_Z - 0.118 * S  # bottom of anatomical chin
+    z_bot = z_chin - (0.038 + 0.045 * bd_len) * S
+    b_rows = []
+    for ri in range(n_rows):
+        tv = ri / (n_rows - 1)  # 0 at top of cheeks -> 1 at bottom tip of beard
+        # Narrow angular span gently near bottom tip of beard
+        half_span = (1.18 - 0.52 * (tv ** 1.4))
+        row = []
+        for ji in range(n_ang):
+            u = ji / (n_ang - 1) * 2.0 - 1.0  # -1..1
+            ang = -math.pi * 0.5 + u * half_span
+            d = Vector((math.cos(ang), math.sin(ang), 0))
+            # Cheek line curves lower in the center (under mouth/lip) and rises toward sideburns
+            center_dip = (1.0 - u * u) * 0.030 * S * (1.0 - tv)
+            zz = z_top * (1.0 - tv) + z_bot * tv - center_dip
+            # Raycast against lower face/chin to hug jaw cleanly, then puff outward for beard volume
+            ref_z = max(z_chin + 0.008 * S, min(z_top, zz))
+            o_ = Vector((0, HCY + 0.008, ref_z))
+            hit = bvh_h.ray_cast(o_ + d * 0.35, -d)
+            r_surf = (Vector((hit[0].x, hit[0].y, 0)) - Vector((o_.x, o_.y, 0))).length if hit[0] is not None else 0.072 * S
+            # Taper thickness at edges & bottom tip, fuller over chin
+            taper_u = math.cos(u * math.pi * 0.48)
+            puff = (0.005 + 0.016 * bd_full * math.sin(tv * math.pi * 0.82) * taper_u) * S
+            # Pull bottom tip slightly inward under the chin
+            inward = (tv ** 2.2) * 0.018 * S
+            r_out = max(0.025 * S, r_surf + puff - inward)
+            row.append(Vector((math.cos(ang) * r_out, HCY + 0.008 + math.sin(ang) * r_out, zz)))
+        b_rows.append(row)
+    bd_mat = mat("Beard", C.get("beard", C.get("hair", "#261c15")), 0.92, spec=0.10)
+    beard_obj = strip_mesh("Beard", b_rows, bd_mat, closed=False, thick=0.008 * S)
+    EXTRA.append((beard_obj, np.tile(np.eye(len(BONE_NAMES))[BIDX["Head"]], (len(beard_obj.data.vertices), 1))))
+
+# ---------------------------------------------------------------------------
 # 15. sandals: sole under each foot + a strap over the instep
 # ---------------------------------------------------------------------------
 if SPEC.get("sandals", True):

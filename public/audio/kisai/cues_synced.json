@@ -1,0 +1,124 @@
+{
+  "speed": 1.1,
+  "total_duration": 149.0,
+  "acts": [
+    {
+      "id": "act1",
+      "from": 2.73,
+      "to": 22.35
+    },
+    {
+      "id": "act2",
+      "from": 24.35,
+      "to": 56.24
+    },
+    {
+      "id": "act3",
+      "from": 58.24,
+      "to": 93.3
+    },
+    {
+      "id": "act4",
+      "from": 95.48,
+      "to": 118.93
+    },
+    {
+      "id": "act5",
+      "from": 120.93,
+      "to": 144.95
+    }
+  ],
+  "cues": [
+    {
+      "id": "act1_1",
+      "act": "act1",
+      "from": 2.73,
+      "to": 8.92,
+      "text": "Di akhir tahun ini, mungkin kamu sedang berbisik dalam hati: “Aku sudah terlalu terlambat untuk mulai dari nol.”"
+    },
+    {
+      "id": "act1_2",
+      "act": "act1",
+      "from": 8.92,
+      "to": 15.94,
+      "text": "Jika rasa itu sedang menekan dadamu, mari kita menengok ke kota Kufah dan Baghdad, lebih dari seribu dua ratus tahun yang lalu."
+    },
+    {
+      "id": "act1_3",
+      "act": "act1",
+      "from": 15.94,
+      "to": 22.35,
+      "text": "Di sana pernah hidup seorang laki-laki bernama Ali bin Hamzah—yang kelak dikenal dunia Islam sebagai Imam Al-Kisa’i."
+    },
+    {
+      "id": "act2_1",
+      "act": "act2",
+      "from": 24.35,
+      "to": 36.07,
+      "text": "Tahukah kamu? Di masa mudanya, Al-Kisa’i bukanlah seorang ulama besar. Ia baru mulai belajar ilmu bahasa dan nahwu saat usianya sudah dewasa—bahkan sebagian riwayat menyebut sekitar empat puluh tahun."
+    },
+    {
+      "id": "act2_2",
+      "act": "act2",
+      "from": 36.07,
+      "to": 43.86,
+      "text": "Suatu hari, ia salah mengucapkan kalimat di hadapan orang-orang. Mereka menertawakannya karena dianggap tidak mengerti kaidah bahasa."
+    },
+    {
+      "id": "act2_3",
+      "act": "act2",
+      "from": 43.86,
+      "to": 56.24,
+      "text": "Dari rasa malu yang perih itulah ia bertekad belajar. Malam demi malam ia duduk di depan pelita minyak, memegang pena kayu, mengulang pelajaran yang bagi anak muda terasa mudah… tapi baginya terasa begitu berat."
+    },
+    {
+      "id": "act3_1",
+      "act": "act3",
+      "from": 58.24,
+      "to": 69.7,
+      "text": "Hingga suatu sore, lelah dan putus asa datang bersamaan. Hafalannya terasa buntu. Usianya terus bertambah. Ia menutup kitabnya dan hampir memutuskan untuk berhenti selamanya."
+    },
+    {
+      "id": "act3_2",
+      "act": "act3",
+      "from": 69.7,
+      "to": 79.26,
+      "text": "Saat duduk termenung di dekat sebuah dinding batu tua, matanya tertuju pada seekor semut kecil yang membawa sebutir makanan naik ke atas dinding."
+    },
+    {
+      "id": "act3_3",
+      "act": "act3",
+      "from": 79.26,
+      "to": 93.3,
+      "text": "Semut itu merayap pelan… lalu terpeleset dan jatuh ke tanah. Ia naik lagi… lalu jatuh lagi. Berkali-kali ia gagal, tapi tidak sekalipun ia meninggalkan bebannya—sampai akhirnya ia berhasil mencapai puncak dinding."
+    },
+    {
+      "id": "act4_1",
+      "act": "act4",
+      "from": 95.48,
+      "to": 107.33,
+      "text": "Seketika hati Al-Kisa’i bergetar. Ia berkata pada dirinya sendiri: “Seekor semut yang sekecil ini saja terus mencoba sampai berhasil… mengapa aku yang diberi akal oleh Allah malah memilih menyerah?”"
+    },
+    {
+      "id": "act4_2",
+      "act": "act4",
+      "from": 107.33,
+      "to": 118.93,
+      "text": "Sejak hari itu, ia tidak pernah menoleh ke belakang lagi. Ia mengembara mencari guru, mencatat setiap huruf dengan sabar, dan tidak lagi peduli pada suara orang yang menyebutnya sudah terlambat."
+    },
+    {
+      "id": "act5_1",
+      "act": "act5",
+      "from": 120.93,
+      "to": 133.88,
+      "text": "Hasilnya? Pria yang dulu dianggap terlambat itu tumbuh menjadi satu dari tujuh Imam Qira’at terbesar sepanjang sejarah, rujukan utama ilmu nahwu di Baghdad, bahkan dipercaya mendidik putra-putra Khalifah Harun ar-Rasyid."
+    },
+    {
+      "id": "act5_2",
+      "act": "act5",
+      "from": 133.88,
+      "to": 144.95,
+      "text": "Jadi di penghujung tahun ini, jangan biarkan usiamu atau lambatnya langkahmu membuatmu berhenti. Di hadapan Allah, tidak ada kata terlambat bagi hamba yang mau bangkit dan terus melangkah."
+    }
+  ]
+}
