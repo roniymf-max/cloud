@@ -13,6 +13,7 @@ export type KisaiModels = {
   study: THREE.Group;
   courtyard: THREE.Group;
   madrasa: THREE.Group;
+  ant: THREE.Group;
 };
 
 // ---------- Procedural Textures (Abbasid Sandstone, Woven Persian Rug, Courtyard Cobbles) ----------
@@ -159,87 +160,30 @@ export const getAntY = (s: number): {y: number; slip: boolean} => {
   return {y: Math.min(3.55, 1.28 + (s - 86.0) * 0.26), slip: false}; // conquers the top!
 };
 
-const AnimatedAnt: React.FC = () => {
+const AnimatedAnt: React.FC<{model: THREE.Group}> = ({model}) => {
   const frame = useCurrentFrame();
   const s = frame / FPS;
   const {y, slip} = getAntY(s);
   const x = 0.28 + Math.sin(y * 3.8) * 0.05;
-  const z = -2.36; // flush right on the front face of the 3D stone blocks!
-  const legPhase = s * (slip ? 28.0 : 14.0);
-  const tilt = slip ? 0.55 * Math.sin(s * 22.0) : Math.cos(y * 3.8) * 0.14;
+  const z = -2.38; // claws grip flush right on the front face of the 3D stone blocks!
+  const antClone = useMemo(() => {
+    const g = model.clone(true);
+    g.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh) {
+        m.castShadow = true;
+        m.receiveShadow = true;
+      }
+    });
+    return g;
+  }, [model]);
+
+  const tilt = slip ? 0.58 * Math.sin(s * 24.0) : Math.cos(y * 3.8) * 0.14 + Math.sin(s * 12.0) * 0.03;
+  const pitch = slip ? -0.18 : 0.04 * Math.sin(s * 16.0);
 
   return (
-    <group position={[x, y, z]} rotation={[0, 0, tilt]} scale={0.78}>
-      {/* Sculpted chestnut-obsidian 3-segment ant body (facing +Y up the wall) */}
-      {/* Abdomen (gaster) */}
-      <mesh position={[0, -0.046, 0.014]} scale={[0.020, 0.032, 0.017]}>
-        <sphereGeometry args={[1, 14, 12]} />
-        <meshStandardMaterial color="#2b1208" roughness={0.38} metalness={0.12} />
-      </mesh>
-      {/* Petiole waist node */}
-      <mesh position={[0, -0.016, 0.012]} scale={[0.008, 0.010, 0.008]}>
-        <sphereGeometry args={[1, 8, 8]} />
-        <meshStandardMaterial color="#240f07" roughness={0.42} />
-      </mesh>
-      {/* Thorax */}
-      <mesh position={[0, 0.006, 0.014]} scale={[0.013, 0.022, 0.013]}>
-        <sphereGeometry args={[1, 12, 10]} />
-        <meshStandardMaterial color="#36180c" roughness={0.38} />
-      </mesh>
-      {/* Head */}
-      <mesh position={[0, 0.036, 0.015]} scale={[0.015, 0.016, 0.014]}>
-        <sphereGeometry args={[1, 12, 10]} />
-        <meshStandardMaterial color="#261007" roughness={0.36} />
-      </mesh>
-      {/* Jointed Antennae */}
-      {[-1, 1].map((side) => (
-        <group key={`ant-${side}`} position={[side * 0.008, 0.048, 0.016]} rotation={[0, 0, -side * (0.38 + 0.14 * Math.sin(s * 9 + side))]}>
-          <mesh position={[0, 0.011, 0]}>
-            <cylinderGeometry args={[0.0016, 0.0018, 0.022, 6]} />
-            <meshStandardMaterial color="#1f0d06" roughness={0.45} />
-          </mesh>
-          <mesh position={[side * 0.006, 0.025, -0.002]} rotation={[0, 0, -side * 0.55]}>
-            <cylinderGeometry args={[0.0012, 0.0015, 0.018, 6]} />
-            <meshStandardMaterial color="#1f0d06" roughness={0.45} />
-          </mesh>
-        </group>
-      ))}
-      {/* Curved Mandibles gripping the wheat grain */}
-      {[-1, 1].map((side) => (
-        <mesh key={`mand-${side}`} position={[side * 0.008, 0.052, 0.016]} rotation={[0, 0, side * 0.35]}>
-          <coneGeometry args={[0.0032, 0.014, 6]} />
-          <meshStandardMaterial color="#1a0a04" roughness={0.4} />
-        </mesh>
-      ))}
-      {/* 6 Jointed 2-Segment Walking Legs (Femur rising outward + Tibia angled onto stone face!) */}
-      {[-1, 1].flatMap((side) =>
-        [
-          {ly: -0.012, ang: 0.45},
-          {ly: 0.004, ang: 0.05},
-          {ly: 0.018, ang: -0.35},
-        ].map((leg, li) => {
-          const swing = Math.sin(legPhase + li * 2.1 + (side > 0 ? Math.PI : 0)) * 0.24;
-          return (
-            <group key={`leg-${side}-${li}`} position={[side * 0.012, leg.ly, 0.012]} rotation={[0, 0, side * (leg.ang + swing)]}>
-              {/* Femur angling outward and slightly away from wall */}
-              <mesh position={[side * 0.012, 0, 0.005]} rotation={[0, -side * 0.35, side * 1.45]}>
-                <cylinderGeometry args={[0.0020, 0.0022, 0.026, 6]} />
-                <meshStandardMaterial color="#230f07" roughness={0.48} />
-              </mesh>
-              {/* Tibia bending back down to grip the sandstone surface */}
-              <mesh position={[side * 0.027, -0.004, -0.002]} rotation={[0, side * 0.55, side * 1.15]}>
-                <cylinderGeometry args={[0.0014, 0.0019, 0.028, 6]} />
-                <meshStandardMaterial color="#1c0b05" roughness={0.48} />
-              </mesh>
-            </group>
-          );
-        })
-      )}
-      {/* Realistic Elongated Golden Wheat Grain carried in the ant's mandibles */}
-      <mesh position={[0, 0.072, 0.020]} rotation={[0.18, 0.12, 0.32]} scale={[0.016, 0.032, 0.013]}>
-        <sphereGeometry args={[1, 12, 10]} />
-        <meshStandardMaterial color="#e8c87a" roughness={0.62} emissive="#5c4214" emissiveIntensity={0.22} />
-      </mesh>
+    <group position={[x, y, z]} rotation={[pitch, 0, tilt]} scale={1.08}>
+      <primitive object={antClone} />
     </group>
   );
 };
@@ -308,16 +252,37 @@ const StudySet: React.FC<{model: THREE.Group}> = ({model}) => {
 };
 
 // ==============================================================================
-// SET 2: DUSK COURTYARD WITH TRUE 3D STONE-BLOCK WALL & ANIMATED ANT (Act 3)
+// SET 2: DUSK COURTYARD WITH TRUE 3D STONE-BLOCK WALL & SCULPTED BLENDER ANT (Act 3)
 // ==============================================================================
-const CourtyardSet: React.FC<{model: THREE.Group}> = ({model}) => {
+const CourtyardSet: React.FC<{model: THREE.Group; ant: THREE.Group}> = ({model, ant}) => {
   const floorTex = useMemo(() => {
     const tx = courtyardFloorTex();
     tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
     tx.repeat.set(5, 5);
     return tx;
   }, []);
-  const clone = useMemo(() => model.clone(true), [model]);
+  const stoneBump = useMemo(() => {
+    const tx = sandstonePlasterTex('#808080', 409);
+    tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
+    tx.repeat.set(2, 2);
+    return tx;
+  }, []);
+  const clone = useMemo(() => {
+    const g = model.clone(true);
+    g.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      m.castShadow = true;
+      m.receiveShadow = true;
+      const mat = m.material as THREE.MeshStandardMaterial;
+      if (mat && mat.isMeshStandardMaterial && (mat.name.includes('Stone') || mat.name.includes('Carved'))) {
+        mat.bumpMap = stoneBump;
+        mat.bumpScale = 0.028;
+        mat.needsUpdate = true;
+      }
+    });
+    return g;
+  }, [model, stoneBump]);
 
   return (
     <group>
@@ -338,8 +303,8 @@ const CourtyardSet: React.FC<{model: THREE.Group}> = ({model}) => {
       {/* Solid Blender-modeled Courtyard: 130+ Individual 3D Sandstone Wall Blocks, Bench, Basin, Amphorae, Olive Trees */}
       <primitive object={clone} />
 
-      {/* Hero Living 3D Animated Ant climbing, slipping & conquering the 3D stone wall! */}
-      <AnimatedAnt />
+      {/* Hero Anatomically Sculpted 3D Blender Ant climbing, slipping & conquering the 3D stone wall! */}
+      <AnimatedAnt model={ant} />
 
       {/* Warm golden late-afternoon directional sun raking across the 3D stone blocks so every mortar gap casts real shadows! */}
       <directionalLight position={[-6.5, 5.2, 4.8]} intensity={2.45} color="#ffb96e" castShadow />
@@ -438,6 +403,6 @@ const MadrasaSet: React.FC<{model: THREE.Group; dawn: number}> = ({model, dawn})
 
 export const KisaiSet: React.FC<{place: KisaiPlace; dawn: number; models: KisaiModels}> = ({place, dawn, models}) => {
   if (place === 'study') return <StudySet model={models.study} />;
-  if (place === 'courtyard') return <CourtyardSet model={models.courtyard} />;
+  if (place === 'courtyard') return <CourtyardSet model={models.courtyard} ant={models.ant} />;
   return <MadrasaSet model={models.madrasa} dawn={place === 'madrasa_dawn' ? Math.max(0.65, dawn) : dawn} />;
 };

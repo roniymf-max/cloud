@@ -72,10 +72,10 @@ const mixV = (a: V3, b: V3, k: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
 const GRADES: Record<KisaiPlace, Grade> = {
-  study: {sat: 0.98, shadow: [-0.03, 0.0, 0.05], highlight: [0.10, 0.05, -0.02], contrast: 1.18, lift: 0.0, vignette: 0.74, bloom: 0.24, dof: 0.20},
-  courtyard: {sat: 1.02, shadow: [-0.02, -0.01, 0.04], highlight: [0.12, 0.06, -0.03], contrast: 1.18, lift: 0.01, vignette: 0.70, bloom: 0.22, dof: 0.16},
-  madrasa: {sat: 0.98, shadow: [-0.03, 0.0, 0.05], highlight: [0.10, 0.06, -0.02], contrast: 1.18, lift: 0.0, vignette: 0.72, bloom: 0.28, dof: 0.18},
-  madrasa_dawn: {sat: 1.05, shadow: [-0.01, 0.0, 0.02], highlight: [0.14, 0.09, -0.03], contrast: 1.15, lift: 0.01, vignette: 0.62, bloom: 0.34, dof: 0.16},
+  study: {sat: 0.98, shadow: [-0.03, 0.0, 0.05], highlight: [0.10, 0.05, -0.02], contrast: 1.18, lift: 0.0, vignette: 0.74, bloom: 0.22, dof: 0.14},
+  courtyard: {sat: 1.02, shadow: [-0.02, -0.01, 0.04], highlight: [0.12, 0.06, -0.03], contrast: 1.20, lift: 0.01, vignette: 0.68, bloom: 0.20, dof: 0.08},
+  madrasa: {sat: 0.98, shadow: [-0.03, 0.0, 0.05], highlight: [0.10, 0.06, -0.02], contrast: 1.18, lift: 0.0, vignette: 0.72, bloom: 0.28, dof: 0.14},
+  madrasa_dawn: {sat: 1.05, shadow: [-0.01, 0.0, 0.02], highlight: [0.14, 0.09, -0.03], contrast: 1.16, lift: 0.01, vignette: 0.62, bloom: 0.34, dof: 0.12},
 };
 
 // ---------- Imam Al-Kisa'i Skeletal Clips, World Path & Facial Expressions ----------
@@ -113,7 +113,7 @@ const HOLDS: HoldKey[] = [
 
 const SPEECH: [number, number][] = [[f(120.8), f(133.2)]];
 
-// Organic per-frame skeletal micro-expression layer (calligraphy flow, tender head-hold, ant gaze tracking, teacher flow)
+// Organic per-frame skeletal micro-expression layer (calligraphy flow, tender head-hold, ant gaze tracking, bilateral teacher flow)
 const onKisaiPose = (root: THREE.Object3D, frame: number) => {
   const s = frame / FPS;
   const add = (name: string, x: number, y: number, z: number) => {
@@ -121,28 +121,29 @@ const onKisaiPose = (root: THREE.Object3D, frame: number) => {
     if (o) o.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z)));
   };
 
-  // 1. Arabic qalam calligraphy wrist & forearm glide (Acts 1-2 writing)
+  // 1. Arabic qalam calligraphy wrist & forearm glide cleanly ABOVE the desk top (Acts 1-2 writing)
   if ((s >= 14.0 && s < 27.8) || (s >= 44.0 && s < 57.4)) {
     const stroke = Math.sin(s * 2.6) * 0.5 + Math.sin(s * 5.2) * 0.25;
-    add('Forearm_R', 0.04 * Math.sin(s * 1.4), 0.06 * stroke, 0.0);
-    add('Hand_R', 0.06 * Math.cos(s * 2.6), 0.05 * stroke, -0.04 * stroke);
+    add('UpperArm_R', -0.08, 0.0, 0.0);
+    add('Forearm_R', -0.06 + 0.03 * Math.sin(s * 1.4), 0.05 * stroke, 0.0);
+    add('Hand_R', 0.05 * Math.cos(s * 2.6), 0.04 * stroke, -0.03 * stroke);
     add('Head', 0.02 * Math.sin(s * 1.1), 0.04 * Math.sin(s * 0.85), 0.0);
   }
 
   // 2. Tender, weighted "holding head in despair" gesture on the courtyard stone bench (57.5s .. 69.5s)
   if (s >= 57.5 && s < 69.5) {
     const sigh = Math.sin((s - 57.5) * 1.35);
-    const shake = Math.sin((s - 57.5) * 0.95) * 0.055;
-    // Gently draw forearms & hands softly closer to the temples/forehead with exhausted breathing sigh
-    add('Spine', 0.035 + 0.018 * sigh, 0.0, 0.0);
-    add('Chest', 0.04 + 0.022 * sigh, 0.0, 0.0);
-    add('Head', 0.03 * sigh, shake, 0.025 * Math.cos(s * 0.7));
-    add('UpperArm_L', 0.08, -0.05, 0.04);
-    add('UpperArm_R', 0.08, 0.05, -0.04);
-    add('Forearm_L', 0.14 + 0.025 * sigh, 0.06, 0.0);
-    add('Forearm_R', 0.14 + 0.025 * sigh, -0.06, 0.0);
-    add('Hand_L', 0.10, 0.0, 0.05);
-    add('Hand_R', 0.10, 0.0, -0.05);
+    const shake = Math.sin((s - 57.5) * 0.95) * 0.045;
+    // Gently cup forearms & palms closer to the temples/forehead (never hovering awkwardly out in air)
+    add('Spine', 0.045 + 0.018 * sigh, 0.0, 0.0);
+    add('Chest', 0.055 + 0.020 * sigh, 0.0, 0.0);
+    add('Head', 0.03 * sigh, shake, 0.020 * Math.cos(s * 0.7));
+    add('UpperArm_L', 0.14, -0.14, 0.10);
+    add('UpperArm_R', 0.14, 0.14, -0.10);
+    add('Forearm_L', 0.26 + 0.025 * sigh, 0.12, -0.08);
+    add('Forearm_R', 0.26 + 0.025 * sigh, -0.12, 0.08);
+    add('Hand_L', 0.16, -0.08, 0.12);
+    add('Hand_R', 0.16, 0.08, -0.12);
   }
 
   // 3. Live head & neck gaze tracking the 3D ant climbing & slipping on the stone wall (69.5s .. 89.9s)
@@ -153,33 +154,39 @@ const onKisaiPose = (root: THREE.Object3D, frame: number) => {
     add('Head', pitch * 0.55 + (slip ? 0.06 : 0.0), 0.06, slip ? 0.04 : 0.0);
   }
 
-  // 4. Dignified fluid teaching hand & wrist flow in the Grand Abbasid Madrasa (120.0s .. 133.5s)
+  // 4. Natural BILATERAL scholar teaching gesture in the Grand Abbasid Madrasa (120.0s .. 133.5s)
   if (s >= 120.0 && s < 133.5) {
-    const flow = Math.sin(s * 1.65);
-    const flowLag = Math.sin(s * 1.65 - 0.35);
-    add('Chest', 0.02 * flow, 0.035 * Math.sin(s * 0.75), 0.0);
-    add('Forearm_R', 0.06 * flow, 0.04 * flowLag, 0.0);
-    add('Hand_R', 0.08 * flowLag, 0.06 * flow, -0.05 * flowLag);
-    add('Hand_L', -0.05 * flowLag, -0.04 * flow, 0.04 * flowLag);
+    const flow = Math.sin(s * 1.55);
+    const flowLag = Math.sin(s * 1.55 - 0.38);
+    add('Chest', 0.025 * flow, 0.045 * Math.sin(s * 0.72), 0.0);
+    add('Head', 0.03 * Math.sin(s * 1.1), 0.06 * Math.sin(s * 0.65), 0.02 * flow);
+    // Lift left arm naturally forward into an expressive open-teaching posture instead of hanging stiffly!
+    add('UpperArm_L', 0.32 + 0.06 * flow, -0.10, 0.14);
+    add('Forearm_L', 0.48 + 0.08 * flowLag, 0.12, 0.08);
+    add('Hand_L', 0.12 * flowLag, -0.10, 0.08 * flow);
+    // Smooth right-hand teaching arc
+    add('UpperArm_R', -0.12 - 0.05 * flow, -0.08, -0.06);
+    add('Forearm_R', -0.16 + 0.08 * flow, 0.06 * flowLag, 0.0);
+    add('Hand_R', 0.10 * flowLag, 0.08 * flow, -0.06 * flowLag);
   }
 };
 
 const PATH: PathKey[] = [
-  // Acts 1-2: Seated on plush floor cushion (0, 0.08, -0.96) facing the low cedarwood desk (-z)
-  {at: f(0.0), x: 0.0, y: 0.08, z: -0.96, rotY: Math.PI},
-  {at: f(13.8), x: 0.0, y: 0.08, z: -0.96, rotY: Math.PI},
-  {at: f(14.3), x: 0.0, y: -0.22, z: -1.04, rotY: Math.PI},
-  {at: f(27.8), x: 0.0, y: -0.22, z: -1.04, rotY: Math.PI},
-  {at: f(28.3), x: 0.0, y: 0.08, z: -0.96, rotY: Math.PI},
-  {at: f(35.8), x: 0.0, y: 0.08, z: -0.96, rotY: Math.PI},
-  {at: f(36.3), x: 0.0, y: -0.22, z: -1.04, rotY: Math.PI},
-  {at: f(57.45), x: 0.0, y: -0.22, z: -1.04, rotY: Math.PI},
-  // Act 3: Dusk courtyard — seated cleanly ON TOP of carved stone bench (seat front edge z=-1.38) with zero clipping!
-  {at: f(57.5), x: -1.58, y: 0.04, z: -1.34, rotY: 0.42},
-  {at: f(89.95), x: -1.58, y: 0.04, z: -1.34, rotY: 0.72},
+  // Acts 1-2: Seated cleanly ON TOP of FloorCushion (top y = 0.18) with ZERO leg/arm clipping into cushion or desk!
+  {at: f(0.0), x: 0.0, y: 0.185, z: -0.94, rotY: Math.PI},
+  {at: f(13.8), x: 0.0, y: 0.185, z: -0.94, rotY: Math.PI},
+  {at: f(14.3), x: 0.0, y: 0.02, z: -0.94, rotY: Math.PI},
+  {at: f(27.8), x: 0.0, y: 0.02, z: -0.94, rotY: Math.PI},
+  {at: f(28.3), x: 0.0, y: 0.185, z: -0.94, rotY: Math.PI},
+  {at: f(35.8), x: 0.0, y: 0.185, z: -0.94, rotY: Math.PI},
+  {at: f(36.3), x: 0.0, y: 0.02, z: -0.94, rotY: Math.PI},
+  {at: f(57.45), x: 0.0, y: 0.02, z: -0.94, rotY: Math.PI},
+  // Act 3: Dusk courtyard — seated cleanly ON TOP of carved stone bench (z = -1.28 clears bench edge completely!)
+  {at: f(57.5), x: -1.58, y: 0.05, z: -1.28, rotY: 0.42},
+  {at: f(89.95), x: -1.58, y: 0.05, z: -1.28, rotY: 0.72},
   // Rises beside bench looking toward the conquered stone wall!
-  {at: f(90.0), x: -1.18, y: 0.0, z: -1.25, rotY: 1.42},
-  {at: f(94.45), x: -1.18, y: 0.0, z: -1.25, rotY: 1.42},
+  {at: f(90.0), x: -1.18, y: 0.0, z: -1.22, rotY: 1.42},
+  {at: f(94.45), x: -1.18, y: 0.0, z: -1.22, rotY: 1.42},
   // Acts 4-5: Grand Abbasid Madrasa — walks toward carved lectern (0.88, 0, -1.55), stands & teaches
   {at: f(94.5), x: -0.75, y: 0.0, z: -0.15, rotY: 2.55},
   {at: f(99.5), x: 0.14, y: 0.0, z: -1.52, rotY: 0.42, lin: true},
@@ -442,6 +449,7 @@ export const SejarahKisai: React.FC = () => {
     study: 'models/kisai/baghdad_study.glb',
     courtyard: 'models/kisai/ant_courtyard.glb',
     madrasa: 'models/kisai/baghdad_madrasa.glb',
+    ant: 'models/kisai/ant_hero.glb',
   });
   const s = frame / FPS;
   const idx = shotIdx(s);
@@ -475,6 +483,7 @@ export const SejarahKisai: React.FC = () => {
                 study: chars.study.scene,
                 courtyard: chars.courtyard.scene,
                 madrasa: chars.madrasa.scene,
+                ant: chars.ant.scene,
               }}
             />
             <Character
