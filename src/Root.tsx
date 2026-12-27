@@ -16,6 +16,7 @@ import {Yunus, DURATION_YUNUS} from './scenes/Yunus';
 import {Ashoituka, DURATION_ASHOITUKA} from './scenes/Ashoituka';
 import {Renungan14, DURATION14} from './scenes/Renungan14';
 import {SejarahKisai, DURATION_KISAI} from './scenes/SejarahKisai';
+import {TadaburNajm39, DURATION_NAJM39} from './scenes/TadaburNajm39';
 import {Andalus, DURATION_ANDALUS} from './scenes/Andalus';
 import {Ayat07} from './scenes/Ayat07';
 import {Renungan09} from './scenes/Renungan09';
@@ -79,6 +80,7 @@ export const Root: React.FC = () => {
       <Composition id="Ashoituka" component={Ashoituka} durationInFrames={DURATION_ASHOITUKA} fps={FPS} width={1080} height={1920} />
       <Composition id="Renungan14" component={Renungan14} durationInFrames={DURATION14} fps={FPS} width={1080} height={1920} />
       <Composition id="SejarahKisai" component={SejarahKisai} durationInFrames={DURATION_KISAI} fps={FPS} width={1080} height={1920} />
+      <Composition id="TadaburNajm39" component={TadaburNajm39} durationInFrames={DURATION_NAJM39} fps={FPS} width={1080} height={1920} />
       <Composition id="Renungan13B" component={Renungan13B} durationInFrames={DURATION13 - TAIL_FROM} fps={FPS} width={1080} height={1920} />
       <Composition id="YunusB" component={YunusB} durationInFrames={DURATION_YUNUS - TAIL_FROM} fps={FPS} width={1080} height={1920} />
       <Composition id="Andalus" component={Andalus} durationInFrames={DURATION_ANDALUS} fps={FPS} width={1080} height={1920} />

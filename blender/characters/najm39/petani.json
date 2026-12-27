@@ -1,0 +1,50 @@
+{
+  "name": "petani",
+  "height": 1.68,
+  "head_scale": 1.02,
+  "build": 1.02,
+  "hair": true,
+  "hair_locks": false,
+  "hairline": 0.05,
+  "garments": {
+    "top": "kemeja",
+    "sleeve": "short",
+    "legs": "pants",
+    "top_hem": 0.52,
+    "top_off": 0.008
+  },
+  "colors": {
+    "skin": "#b6825c",
+    "top": "#6b5844",
+    "pants": "#2e2a25",
+    "hair": "#1c1714",
+    "beard": "#231c17",
+    "peci": "#28221c",
+    "shoes": "#3d2c1e",
+    "strap": "#3d2c1e",
+    "iris": "#2c1b10",
+    "button": "#c4b092"
+  },
+  "mh": {
+    "gender": 1.0,
+    "age": 0.56,
+    "muscle": 0.60,
+    "weight": 0.48,
+    "height": 0.50,
+    "proportions": 0.55,
+    "african": 0.08,
+    "asian": 0.68,
+    "caucasian": 0.24
+  },
+  "toon": false,
+  "peci": true,
+  "mustache": true,
+  "brow": {
+    "thick": 1.15,
+    "arch": 0.45
+  },
+  "neck_shorten": 0.012,
+  "neck_back": 0.006,
+  "neck_thick": 0.92,
+  "arm_thick": 1.06
+}
