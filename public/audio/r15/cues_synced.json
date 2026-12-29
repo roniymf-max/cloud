@@ -1,0 +1,132 @@
+{
+  "speed": 1.042,
+  "raw_speech_end": 160.75,
+  "total_duration": 160.0,
+  "acts": [
+    {
+      "id": "act1",
+      "from": 2.88,
+      "to": 29.88
+    },
+    {
+      "id": "act2",
+      "from": 32.0,
+      "to": 61.53
+    },
+    {
+      "id": "act3",
+      "from": 63.64,
+      "to": 92.77
+    },
+    {
+      "id": "act4",
+      "from": 95.08,
+      "to": 131.16
+    },
+    {
+      "id": "act5",
+      "from": 133.27,
+      "to": 154.27
+    }
+  ],
+  "cues": [
+    {
+      "id": "act1_1",
+      "act": "act1",
+      "from": 2.88,
+      "to": 12.22,
+      "text": "Awal Januari seharusnya terasa seperti awal yang baru… tapi bagi sebagian orang, tahun baru justru dimulai dengan menutup pintu yang selama ini ia perjuangkan."
+    },
+    {
+      "id": "act1_2",
+      "act": "act1",
+      "from": 12.22,
+      "to": 23.14,
+      "text": "Bunyi gembok yang terkunci di pagi berkabut itu bukan sekadar tanda sebuah usaha berhenti. Di baliknya ada tahun-tahun lelah, modal yang habis, dan doa yang sempat terasa tidak didengar."
+    },
+    {
+      "id": "act1_3",
+      "act": "act1",
+      "from": 23.14,
+      "to": 29.88,
+      "text": "Tangan yang dulu membuka pintu ini dengan penuh harapan, pagi ini terpaksa menariknya turun dengan dada yang sesak."
+    },
+    {
+      "id": "act2_1",
+      "act": "act2",
+      "from": 32.0,
+      "to": 42.92,
+      "text": "Yang paling berat dari jatuh bukanlah kehilangan harta. Yang paling berat adalah suara di kepala sendiri yang terus berbisik: “Kamu gagal. Kamu sudah kembali ke titik nol.”"
+    },
+    {
+      "id": "act2_2",
+      "act": "act2",
+      "from": 42.92,
+      "to": 53.27,
+      "text": "Rasanya malu bertemu orang-orang. Rasanya berat menatap keluarga di rumah. Seolah-olah semua langkah yang pernah kamu tempuh kemarin hilang begitu saja tanpa sisa."
+    },
+    {
+      "id": "act2_3",
+      "act": "act2",
+      "from": 53.27,
+      "to": 61.53,
+      "text": "Padahal di jalan yang dingin itu, langkahmu tidak berhenti karena lemah—kamu hanya sedang kelelahan memikul semua beban sendirian."
+    },
+    {
+      "id": "act3_1",
+      "act": "act3",
+      "from": 63.64,
+      "to": 72.13,
+      "text": "Tapi tunggu sebentar. Coba duduklah sejenak di serambi masjid saat subuh masih dingin, tarik napas pelan, dan jujurlah pada hatimu sendiri."
+    },
+    {
+      "id": "act3_2",
+      "act": "act3",
+      "from": 72.13,
+      "to": 84.71,
+      "text": "Benarkah kamu benar-benar mulai dari nol? Bukankah kamu kini membawa pengalaman yang dulu tidak kamu punya? Bukankah hatimu kini lebih sabar, lebih tahu mana yang harus dijaga, dan lebih dekat kepada Allah?"
+    },
+    {
+      "id": "act3_3",
+      "act": "act3",
+      "from": 84.71,
+      "to": 92.77,
+      "text": "Dalam Islam, jatuh bukan berarti kalah. Kalah yang sesungguhnya hanyalah ketika seorang hamba berhenti percaya pada rahmat Tuhannya."
+    },
+    {
+      "id": "act4_1",
+      "act": "act4",
+      "from": 95.08,
+      "to": 107.68,
+      "text": "Lihatlah ke luar saat fajar mulai pecah. Tidak ada yang memalukan dari memulai kembali dari langkah kecil—dari meja sederhana, dari modal seadanya, dengan niat yang jauh lebih bersih."
+    },
+    {
+      "id": "act4_2",
+      "act": "act4",
+      "from": 107.68,
+      "to": 117.8,
+      "text": "Kadang Allah menyederhanakan langkah kita, bukan untuk merendahkan, melainkan agar kita kembali mengingat untuk siapa semua ikhtiar ini dijalankan."
+    },
+    {
+      "id": "act4_3",
+      "act": "act4",
+      "from": 117.8,
+      "to": 131.16,
+      "text": "Allah tidak pernah menilai kemuliaan hamba-Nya dari seberapa megah tempat ia berdiri. Allah melihat ketulusan hatinya, kehalalan nafkahnya, dan keberaniannya untuk bangkit lagi setelah terjatuh."
+    },
+    {
+      "id": "act5_1",
+      "act": "act5",
+      "from": 133.27,
+      "to": 142.49,
+      "text": "Maka di awal tahun ini, jika kamu harus memulai ulang dari awal… berjalanlah dengan kepala tegak. Kamu tidak sedang mengulang kekalahan."
+    },
+    {
+      "id": "act5_2",
+      "act": "act5",
+      "from": 142.49,
+      "to": 154.27,
+      "text": "Kamu sedang membuka halaman baru bersama Allah—dengan langkah yang lebih tenang, doa yang lebih jujur, dan keyakinan bahwa pintu rezeki-Nya tidak pernah benar-benar tertutup."
+    }
+  ]
+}
