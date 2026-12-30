@@ -610,6 +610,41 @@ export const Character: React.FC<Props> = ({asset, clips, path, face = [], holds
     }
   });
 
+  // ---- Layered Micro-Acting Engine (non-periodic human life, head-lead anticipation & breathing) ----
+  {
+    const tSec = frame / FPS;
+    const ph = blinkSeed * 1.73;
+    const addBone = (name: string, rx: number, ry: number, rz: number) => {
+      const o = inst.root.getObjectByName(name);
+      if (o) o.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)));
+    };
+    // 1. Non-periodic organic breathing + subtle torso micro-drift (3 incommensurate frequencies)
+    const breath = Math.sin(tSec * 1.35 + ph) * 0.65 + Math.sin(tSec * 0.58 + ph * 1.4) * 0.35;
+    const driftY = Math.sin(tSec * 0.41 + ph) * 0.55 + Math.sin(tSec * 0.73 + ph * 0.7) * 0.45;
+    const driftZ = Math.sin(tSec * 0.31 + ph * 1.9) * 0.6 + Math.cos(tSec * 0.67 + ph) * 0.4;
+    addBone('Spine', 0.012 * breath, 0.018 * driftY, 0.012 * driftZ);
+    addBone('Chest', 0.018 * breath, 0.014 * driftY, -0.008 * driftZ);
+
+    // 2. Head-turn anticipation (head & neck look ahead 10 frames before hips finish turning!)
+    const posAhead = lerpKeys(path, frame + 10, ['rotY'], {rotY: pos.rotY});
+    let dYaw = posAhead.rotY - pos.rotY;
+    while (dYaw > Math.PI) dYaw -= Math.PI * 2;
+    while (dYaw < -Math.PI) dYaw += Math.PI * 2;
+    const leadYaw = Math.max(-0.28, Math.min(0.28, dYaw * 0.65));
+    const microHeadY = 0.032 * Math.sin(tSec * 0.52 + ph * 2.1) + 0.018 * Math.sin(tSec * 1.13 + ph);
+    const microHeadX = -0.014 * breath + 0.012 * Math.cos(tSec * 0.39 + ph);
+    addBone('Neck', microHeadX * 0.45, leadYaw * 0.42 + microHeadY * 0.45, 0.008 * driftZ);
+    addBone('Head', microHeadX * 0.55, leadYaw * 0.58 + microHeadY * 0.55, 0.014 * Math.sin(tSec * 0.47 + ph * 1.2));
+
+    // 3. Subtle asymmetric arm & wrist relaxation so limbs never freeze identically
+    addBone('UpperArm_L', 0.012 * breath, 0, 0.010 * breath);
+    addBone('UpperArm_R', 0.010 * Math.sin(tSec * 1.35 + ph + 0.4), 0, -0.008 * breath);
+    addBone('LowerArm_L', 0.018 * Math.sin(tSec * 0.85 + ph), 0, 0);
+    addBone('LowerArm_R', 0.016 * Math.cos(tSec * 0.79 + ph), 0, 0);
+    addBone('Hand_L', 0.025 * Math.sin(tSec * 0.92 + ph - 0.6), 0, 0.015 * driftZ);
+    addBone('Hand_R', -0.022 * Math.cos(tSec * 0.88 + ph - 0.4), 0, -0.015 * driftZ);
+  }
+
   if (onPose) {
     inst.root.updateMatrixWorld(true);
     onPose(inst.root, frame);

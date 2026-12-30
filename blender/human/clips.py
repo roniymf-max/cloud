@@ -89,32 +89,73 @@ def build_clips(rig, H, hip_z, knee_z, stride=1.0):
 
     TAU = 2 * math.pi
 
-    # idle: breathing, tiny weight shift (4 s loop)
-    sample("idle", 4.0, lambda p: pose(
-        REST_ARMS | {"UpperArm_L": (0.04 + 0.02 * math.sin(TAU * p), 0, 0.06), "UpperArm_R": (0.04 + 0.02 * math.sin(TAU * p), 0, -0.06)},
-        {"Spine": (0.015 * math.sin(TAU * p), 0, 0.01 * math.sin(TAU * p)), "Chest": (0.02 * math.sin(TAU * p), 0, 0),
-         "Head": (-0.02 * math.sin(TAU * p), 0.03 * math.sin(TAU * p * 0.5 + 1), 0)}), 16)
+    # idle: organic asymmetric human weight shift, ribcage breathing & relaxed micro-sway (6 s multi-harmonic loop)
+    sample("idle", 6.0, lambda p: pose(
+        arms(
+            0.05 + 0.025 * math.sin(TAU * p) + 0.012 * math.sin(TAU * p * 2 + 0.7),
+            0.075 + 0.014 * math.cos(TAU * p),
+            0.16 + 0.03 * math.sin(TAU * p - 0.5),
+            0.03 + 0.022 * math.sin(TAU * p + 0.4) - 0.010 * math.cos(TAU * p * 2),
+            0.055 - 0.012 * math.cos(TAU * p),
+            0.13 + 0.025 * math.sin(TAU * p - 0.3),
+            lh=0.04 * math.sin(TAU * p - 0.9),
+            rh=-0.035 * math.cos(TAU * p - 0.6),
+        ),
+        {
+            "Hips": (0.0, 0.022 * math.sin(TAU * p), 0.018 * math.sin(TAU * p)),
+            "Spine": (0.018 * math.sin(TAU * p * 2), -0.018 * math.sin(TAU * p), -0.014 * math.sin(TAU * p)),
+            "Chest": (0.024 * math.sin(TAU * p * 2 - 0.35), -0.012 * math.cos(TAU * p), -0.008 * math.sin(TAU * p)),
+            "Neck": (-0.012 * math.sin(TAU * p * 2 - 0.5), 0.025 * math.sin(TAU * p + 0.6), 0.010 * math.cos(TAU * p)),
+            "Head": (-0.018 * math.sin(TAU * p * 2 - 0.7), 0.045 * math.sin(TAU * p + 0.9) + 0.02 * math.sin(TAU * p * 2 + 0.2), 0.014 * math.sin(TAU * p + 0.3)),
+        },
+        hips_drop=0.004 * H * (0.5 - 0.5 * math.cos(TAU * p)),
+    ), 24)
 
 
     def walk_fn(amp, arm_amp, lean, bob):
         def fn(p):
             s = math.sin(TAU * p)
             c = math.cos(TAU * p)
-            kl = -0.08 - 0.75 * stride * max(0.0, -math.sin(TAU * p + 0.6))
-            kr = -0.08 - 0.75 * stride * max(0.0, math.sin(TAU * p + 0.6))
+            # Phase-delayed forearm & wrist follow-through (~0.12 cycle lag behind upper arm!)
+            s_arm_lag = math.sin(TAU * (p - 0.12))
+            s_wrist_lag = math.sin(TAU * (p - 0.20))
+            # Natural knee bend: brief shock-absorption on heel-strike + deep swing-phase lift
+            kl = -0.06 - 0.78 * stride * max(0.0, -math.sin(TAU * p + 0.55)) - 0.12 * max(0.0, math.sin(TAU * p - 0.2))
+            kr = -0.06 - 0.78 * stride * max(0.0, math.sin(TAU * p + 0.55)) - 0.12 * max(0.0, -math.sin(TAU * p - 0.2))
+            # Heel-strike dorsiflexion -> flat stance -> toe-off plantarflexion
+            fl = -0.16 * max(0.0, math.sin(TAU * p - 0.35)) + 0.28 * max(0.0, -math.sin(TAU * p + 0.25))
+            fr = -0.16 * max(0.0, -math.sin(TAU * p - 0.35)) + 0.28 * max(0.0, math.sin(TAU * p + 0.25))
             return pose(
-                arms(-arm_amp * s, 0.06, 0.25 + 0.15 * max(0, -s), arm_amp * s, 0.06, 0.25 + 0.15 * max(0, s)),
-                {"UpperLeg_L": (amp * stride * s, 0, 0), "UpperLeg_R": (-amp * stride * s, 0, 0),
-                 "LowerLeg_L": (kl, 0, 0), "LowerLeg_R": (kr, 0, 0),
-                 "Foot_L": (0.2 * max(0, -s), 0, 0), "Foot_R": (0.2 * max(0, s), 0, 0),
-                 "Spine": (lean, 0.04 * s, 0), "Chest": (0.02, -0.08 * s, 0), "Head": (-lean * 0.6, 0.04 * s, 0)},
-                hips_drop=bob * H * abs(c),
+                arms(
+                    -arm_amp * s,
+                    0.065,
+                    0.22 + 0.22 * max(0.0, -s_arm_lag) + 0.06,
+                    arm_amp * s,
+                    0.065,
+                    0.22 + 0.22 * max(0.0, s_arm_lag) + 0.06,
+                    lh=0.10 * s_wrist_lag,
+                    rh=-0.10 * s_wrist_lag,
+                ),
+                {
+                    "Hips": (0.015 * abs(s), -0.075 * s, 0.042 * c),
+                    "UpperLeg_L": (amp * stride * s, 0.0, 0.015 * c),
+                    "UpperLeg_R": (-amp * stride * s, 0.0, -0.015 * c),
+                    "LowerLeg_L": (kl, 0, 0),
+                    "LowerLeg_R": (kr, 0, 0),
+                    "Foot_L": (fl, 0, 0),
+                    "Foot_R": (fr, 0, 0),
+                    "Spine": (lean + 0.015 * abs(c), 0.055 * s, -0.028 * c),
+                    "Chest": (0.02, 0.065 * s, -0.018 * c),
+                    "Neck": (-lean * 0.35, -0.025 * s, 0.010 * c),
+                    "Head": (-lean * 0.45, -0.035 * s, 0.008 * c),
+                },
+                hips_drop=bob * H * (0.5 + 0.5 * math.cos(TAU * p * 2.0)),
             )
         return fn
 
 
-    sample("walk", 1.1, walk_fn(0.42, 0.32, 0.03, 0.012), 16)
-    sample("walk_fast", 0.72, walk_fn(0.55, 0.45, 0.12, 0.016), 16)
+    sample("walk", 1.15, walk_fn(0.42, 0.34, 0.035, 0.015), 24)
+    sample("walk_fast", 0.74, walk_fn(0.55, 0.46, 0.11, 0.018), 24)
 
     # talk: small nods and an open right-hand gesture (2.4 s loop)
     sample("talk", 2.4, lambda p: pose(

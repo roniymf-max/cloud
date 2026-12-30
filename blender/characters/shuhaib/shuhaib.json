@@ -1,0 +1,52 @@
+{
+  "name": "shuhaib",
+  "height": 1.75,
+  "head_scale": 1.02,
+  "build": 1.02,
+  "hair": true,
+  "hair_locks": false,
+  "hairline": 0.07,
+  "garments": {
+    "top": "gamis",
+    "sleeve": "long",
+    "legs": "none",
+    "top_hem": 0.50,
+    "top_off": 0.008
+  },
+  "colors": {
+    "skin": "#c9966e",
+    "top": "#cbb898",
+    "hair": "#241912",
+    "imamah": "#73362a",
+    "shoes": "#523520",
+    "strap": "#523520",
+    "iris": "#2f1e12",
+    "sash": "#8c4a2b",
+    "trim": "#7a5e42"
+  },
+  "mh": {
+    "gender": 1.0,
+    "age": 0.52,
+    "muscle": 0.56,
+    "weight": 0.50,
+    "height": 0.62,
+    "proportions": 0.60,
+    "african": 0.06,
+    "asian": 0.22,
+    "caucasian": 0.72
+  },
+  "toon": false,
+  "mustache": true,
+  "imamah": {
+    "bulk": 1.02
+  },
+  "brow": {
+    "thick": 1.18,
+    "arch": 0.52
+  },
+  "neck_shorten": 0.014,
+  "jubah": true,
+  "neck_back": 0.007,
+  "neck_thick": 0.90,
+  "arm_thick": 1.04
+}

@@ -1,0 +1,111 @@
+{
+  "speed": 1.024,
+  "raw_speech_end": 157.72,
+  "total_duration": 160.0,
+  "acts": [
+    {
+      "id": "act1",
+      "from": 2.93,
+      "to": 29.87
+    },
+    {
+      "id": "act2",
+      "from": 32.02,
+      "to": 56.7
+    },
+    {
+      "id": "act3",
+      "from": 58.85,
+      "to": 95.72
+    },
+    {
+      "id": "act4",
+      "from": 98.07,
+      "to": 118.05
+    },
+    {
+      "id": "act5",
+      "from": 120.2,
+      "to": 154.02
+    }
+  ],
+  "cues": [
+    {
+      "id": "act1_1",
+      "act": "act1",
+      "from": 2.93,
+      "to": 18.47,
+      "text": "Di kota Makkah, tidak ada yang tidak mengenal Shuhaib bin Sinan ar-Rumi. Ia datang bertahun-tahun lalu tanpa apa-apa, namun dengan kejujuran dan kerja keras, Allah melapangkan perniagaannya hingga ia menjadi salah satu saudagar kaya."
+    },
+    {
+      "id": "act1_2",
+      "act": "act1",
+      "from": 18.47,
+      "to": 29.87,
+      "text": "Namun malam itu, ketika perintah hijrah ke Madinah tiba, Shuhaib menatap rumah, emas, dan seluruh hasil jerih payahnya selama bertahun-tahun… lalu memilih melangkah pergi."
+    },
+    {
+      "id": "act2_1",
+      "act": "act2",
+      "from": 32.02,
+      "to": 40.62,
+      "text": "Baru saja ia melintasi celah batu di pinggiran Makkah di bawah angin malam yang dingin, sekelompok pemuka Quraisy mencegat langkahnya."
+    },
+    {
+      "id": "act2_2",
+      "act": "act2",
+      "from": 40.62,
+      "to": 56.7,
+      "text": "Mereka berkata dengan nada meremehkan: “Wahai Shuhaib, dulu engkau datang kepada kami dalam keadaan miskin dan tidak punya apa-apa. Lalu hartamu melimpah di tengah kami—dan kini engkau ingin pergi membawa semuanya? Demi Allah, itu tidak akan terjadi!”"
+    },
+    {
+      "id": "act3_1",
+      "act": "act3",
+      "from": 58.85,
+      "to": 74.69,
+      "text": "Shuhaib berhenti dengan tenang. Ia tidak gentar, tidak pula meratap. Ia hanya menatap mereka dengan kepala tegak lalu berkata: “Bagaimana jika kutinggalkan seluruh hartaku di Makkah untuk kalian—asal kalian membukakan jalan bagiku menuju Rasulullah?”"
+    },
+    {
+      "id": "act3_2",
+      "act": "act3",
+      "from": 74.69,
+      "to": 86.97,
+      "text": "Tanpa ragu sedikit pun, ia menunjukkan tempat seluruh simpanan hartanya. Ia melepaskan semua yang ia bangun bertahun-tahun dalam satu malam… lalu berjalan pergi dengan tangan benar-benar kosong."
+    },
+    {
+      "id": "act3_3",
+      "act": "act3",
+      "from": 86.97,
+      "to": 95.72,
+      "text": "Di mata manusia, Shuhaib baru saja kehilangan segalanya dan kembali ke titik nol. Namun di dalam hatinya, ia justru merasa paling merdeka."
+    },
+    {
+      "id": "act4_1",
+      "act": "act4",
+      "from": 98.07,
+      "to": 105.91,
+      "text": "Hari demi hari ia berjalan menembus gurun yang panjang hingga akhirnya fajar menyingsing di pinggiran Quba, pintu gerbang Madinah."
+    },
+    {
+      "id": "act4_2",
+      "act": "act4",
+      "from": 105.91,
+      "to": 118.05,
+      "text": "Bajunya berdebu, kakinya letih, dan tidak ada lagi sekeping dinar pun di tangannya. Tapi wajahnya tenang—karena ia tahu, tidak ada yang benar-benar hilang dari seseorang yang masih menggenggam imannya."
+    },
+    {
+      "id": "act5_1",
+      "act": "act5",
+      "from": 120.2,
+      "to": 135.1,
+      "text": "Belum sempat Shuhaib bercerita tentang pengorbanannya, Rasulullah shallallahu alaihi wasallam menyambutnya dengan senyum bercahaya dan bersabda: “Beruntunglah perniagaanmu, wahai Abu Yahya! Beruntunglah perniagaanmu, wahai Abu Yahya!”"
+    },
+    {
+      "id": "act5_2",
+      "act": "act5",
+      "from": 135.1,
+      "to": 154.02,
+      "text": "Dan Allah pun menurunkan wahyu dalam Surah Al-Baqarah ayat dua ratus tujuh, memuji hamba yang rela mengorbankan dunianya demi mencari ridha Allah. Maka jika hari ini kamu harus memulai ulang dari nol di jalan yang halal… jangan pernah merasa kalah. Bersama Allah, perniagaanmu tidak pernah merugi."
+    }
+  ]
+}
