@@ -1,0 +1,52 @@
+{
+  "name": "ansar",
+  "height": 1.73,
+  "head_scale": 1.02,
+  "build": 0.98,
+  "hair": true,
+  "hair_locks": false,
+  "hairline": 0.07,
+  "garments": {
+    "top": "gamis",
+    "sleeve": "long",
+    "legs": "none",
+    "top_hem": 0.50,
+    "top_off": 0.008
+  },
+  "colors": {
+    "skin": "#c28f66",
+    "top": "#3e5c4a",
+    "hair": "#201712",
+    "imamah": "#eee6d4",
+    "shoes": "#503420",
+    "strap": "#503420",
+    "iris": "#2b1c12",
+    "sash": "#987442",
+    "trim": "#2c4235"
+  },
+  "mh": {
+    "gender": 1.0,
+    "age": 0.54,
+    "muscle": 0.48,
+    "weight": 0.52,
+    "height": 0.56,
+    "proportions": 0.58,
+    "african": 0.10,
+    "asian": 0.24,
+    "caucasian": 0.66
+  },
+  "toon": false,
+  "mustache": true,
+  "imamah": {
+    "bulk": 1.04
+  },
+  "brow": {
+    "thick": 1.15,
+    "arch": 0.54
+  },
+  "neck_shorten": 0.014,
+  "jubah": true,
+  "neck_back": 0.007,
+  "neck_thick": 0.90,
+  "arm_thick": 1.02
+}

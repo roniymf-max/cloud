@@ -1,0 +1,52 @@
+{
+  "name": "quraisy_b",
+  "height": 1.74,
+  "head_scale": 1.02,
+  "build": 1.02,
+  "hair": true,
+  "hair_locks": false,
+  "hairline": 0.07,
+  "garments": {
+    "top": "gamis",
+    "sleeve": "long",
+    "legs": "none",
+    "top_hem": 0.50,
+    "top_off": 0.008
+  },
+  "colors": {
+    "skin": "#b07b54",
+    "top": "#3e2a20",
+    "hair": "#1c1510",
+    "imamah": "#4c3b2a",
+    "shoes": "#3a2518",
+    "strap": "#3a2518",
+    "iris": "#24170e",
+    "sash": "#2a2018",
+    "trim": "#5a4230"
+  },
+  "mh": {
+    "gender": 1.0,
+    "age": 0.46,
+    "muscle": 0.60,
+    "weight": 0.48,
+    "height": 0.58,
+    "proportions": 0.58,
+    "african": 0.14,
+    "asian": 0.20,
+    "caucasian": 0.66
+  },
+  "toon": false,
+  "mustache": true,
+  "imamah": {
+    "bulk": 1.00
+  },
+  "brow": {
+    "thick": 1.28,
+    "arch": 0.40
+  },
+  "neck_shorten": 0.014,
+  "jubah": true,
+  "neck_back": 0.007,
+  "neck_thick": 0.90,
+  "arm_thick": 1.04
+}
