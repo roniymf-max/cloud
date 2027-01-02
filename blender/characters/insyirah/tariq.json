@@ -1,0 +1,48 @@
+{
+  "name": "tariq",
+  "height": 1.74,
+  "head_scale": 1.01,
+  "build": 0.96,
+  "hair": true,
+  "hair_locks": false,
+  "hairline": 0.06,
+  "garments": {
+    "top": "kemeja",
+    "sleeve": "long",
+    "legs": "pants",
+    "top_hem": 0.50,
+    "top_off": 0.009
+  },
+  "colors": {
+    "skin": "#c2926e",
+    "top": "#2f3e3b",
+    "pants": "#25262a",
+    "hair": "#1c1816",
+    "shoes": "#2e241d",
+    "strap": "#2e241d",
+    "iris": "#2a1b12",
+    "button": "#b8b0a0"
+  },
+  "mh": {
+    "gender": 1.0,
+    "age": 0.36,
+    "muscle": 0.45,
+    "weight": 0.46,
+    "height": 0.58,
+    "proportions": 0.56,
+    "african": 0.05,
+    "asian": 0.78,
+    "caucasian": 0.17
+  },
+  "toon": false,
+  "peci": false,
+  "mustache": false,
+  "brow": {
+    "thick": 1.12,
+    "arch": 0.50
+  },
+  "neck_shorten": 0.014,
+  "neck_back": 0.006,
+  "neck_thick": 0.88,
+  "arm_thick": 0.98
+}

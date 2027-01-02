@@ -1,0 +1,69 @@
+{
+  "qari": "Yasser Al-Dosari",
+  "total_duration": 68.0,
+  "cues": [
+    {
+      "id": "basmalah",
+      "from": 3.2,
+      "to": 6.5,
+      "ar": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+      "id_text": "Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang"
+    },
+    {
+      "id": "a1",
+      "from": 8.7,
+      "to": 11.57,
+      "ar": "أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ",
+      "id_text": "Bukankah Kami telah melapangkan dadamu (Muhammad)?"
+    },
+    {
+      "id": "a2",
+      "from": 14.17,
+      "to": 17.28,
+      "ar": "وَوَضَعْنَا عَنكَ وِزْرَكَ",
+      "id_text": "Dan Kami telah menghilangkan beban darimu,"
+    },
+    {
+      "id": "a3",
+      "from": 19.88,
+      "to": 24.45,
+      "ar": "الَّذِي أَنقَضَ ظَهْرَكَ",
+      "id_text": "yang memberatkan punggungmu,"
+    },
+    {
+      "id": "a4",
+      "from": 27.25,
+      "to": 29.66,
+      "ar": "وَرَفَعْنَا لَكَ ذِكْرَكَ",
+      "id_text": "dan Kami tinggikan sebutan (nama)mu bagimu."
+    },
+    {
+      "id": "a5",
+      "from": 33.46,
+      "to": 36.69,
+      "ar": "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا",
+      "id_text": "Maka sesungguhnya beserta kesulitan ada kemudahan,"
+    },
+    {
+      "id": "a6",
+      "from": 40.89,
+      "to": 44.5,
+      "ar": "إِنَّ مَعَ الْعُسْرِ يُسْرًا",
+      "id_text": "sesungguhnya beserta kesulitan itu ada kemudahan."
+    },
+    {
+      "id": "a7",
+      "from": 48.7,
+      "to": 52.23,
+      "ar": "فَإِذَا فَرَغْتَ فَانصَبْ",
+      "id_text": "Maka apabila engkau telah selesai (dari suatu urusan), tetaplah bekerja keras (untuk urusan yang lain),"
+    },
+    {
+      "id": "a8",
+      "from": 55.83,
+      "to": 58.86,
+      "ar": "وَإِلَىٰ رَبِّكَ فَارْغَب",
+      "id_text": "dan hanya kepada Tuhanmulah engkau berharap."
+    }
+  ]
+}
